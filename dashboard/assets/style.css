@@ -1,0 +1,26 @@
+/* Identite CafeVision : espresso, caramel, creme */
+:root { --espresso:#3E2723; --caramel:#B97946; --creme:#F6F2ED; --ink:#242424; --muted:#6B5E57; --line:#E5DDD5; --ok:#198754; --ko:#DC3545; }
+.block-container { padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1360px; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--espresso); letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: 2rem !important; } h3 { font-size: 1.15rem !important; }
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2 { color: var(--creme); }
+.cv-sub { color: var(--muted); margin: -.6rem 0 1.1rem; max-width: 75ch; }
+.cv-sim { display: inline-block; font-size: .78rem; background: #FFF4E5; color: #6B3F14; border: 1px solid #E8C9A4; border-radius: 4px; padding: .15rem .5rem; margin-bottom: .6rem; }
+/* Le nombre de colonnes suit le nombre de cartes : jamais de carte orpheline */
+.cv-kpis { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: .8rem; margin: .2rem 0 1.3rem; }
+@media (max-width: 1640px) { .cv-kpis.n6 { --n: 3 !important; } }
+@media (max-width: 900px) { .cv-kpis { --n: 2 !important; } }
+.cv-kpi { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .85rem 1rem; }
+.cv-kpi .l { font-size: .84rem; color: var(--muted); }
+.cv-kpi .v { font: 600 1.5rem/1.3 Georgia, serif; color: var(--espresso); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+.cv-kpi .v small { font-size: .9rem; font-weight: 400; color: var(--muted); }
+.cv-kpi .d { font-size: .8rem; color: var(--muted); min-height: 1.1rem; }
+.cv-kpi .d.up { color: var(--ok); } .cv-kpi .d.down { color: var(--ko); }
+.cv-empty { background: #fff; border: 1px dashed #CDBDB0; border-radius: 8px; padding: 1.4rem 1.5rem; color: var(--muted); }
+.cv-empty b { color: var(--espresso); display: block; margin-bottom: .25rem; }
+.cv-empty code { background: var(--creme); color: var(--espresso); }
+.cv-status { display: flex; justify-content: space-between; gap: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; margin-bottom: .45rem; }
+.cv-status .ok { color: var(--ok); font-weight: 600; } .cv-status .ko { color: var(--ko); font-weight: 600; }
+.cv-status small { color: var(--muted); }
+[data-testid="stPlotlyChart"] { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+[data-testid="stSidebarHeader"] img { height: 3rem; max-width: 100%; }
