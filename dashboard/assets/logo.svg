@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56">
+  <path d="M8 18h30v14a12 12 0 0 1-12 12h-6A12 12 0 0 1 8 32z" fill="#B97946"/>
+  <path d="M38 22h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#B97946" stroke-width="3.5"/>
+  <circle cx="23" cy="30" r="6.5" fill="#F6F2ED"/><circle cx="23" cy="30" r="3" fill="#3E2723"/>
+  <path d="M16 12c0-4 3-3 3-7M27 12c0-4 3-3 3-7" fill="none" stroke="#D7C4B7" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="60" y="30" font-family="Georgia, serif" font-size="21" font-weight="600" fill="#FFFFFF">CaféVision Analytics</text>
+  <text x="60" y="47" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#D7C4B7">Pilotage intelligent des cafés</text>
+</svg>
