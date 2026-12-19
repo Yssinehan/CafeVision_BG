@@ -1,0 +1,199 @@
+# Catalogue : descriptions metier. Les colonnes et les types sont lus dans les tables Delta reelles.
+# Champs : description | source | cle | contraintes | sensibilite | qualite
+defaults:
+  refresh: {bronze: "Batch à la demande ou chaque nuit ; streaming toutes les 20 s", silver: "Après chaque lot Bronze", gold: "Après chaque lot Silver", quarantine: "Au rejet", postgres: "Temps réel (base de caisse)"}
+  retention: {bronze: "400 jours", silver: "400 jours", gold: "3 ans (agrégats)", quarantine: "90 jours", postgres: "Selon obligations comptables, à vérifier"}
+tables:
+  bronze.camera_events: ["Événements caméra bruts, charge utile JSON d'origine", "Kafka cafevision.camera.events ; data/raw/camera_events", "bronze_id", "Ajout seul", "Faible : aucune image ni identité", "Aucun filtre (donnée brute)"]
+  bronze.transactions: ["Tickets de caisse bruts (enveloppes Debezium dépliées)", "PostgreSQL pos.transactions via Debezium ; data/raw/transactions", "bronze_id", "Ajout seul", "Interne : données commerciales", "Aucun filtre (donnée brute)"]
+  bronze.transaction_items: ["Lignes de ticket brutes", "PostgreSQL pos.transaction_items via Debezium ; data/raw/transaction_items", "bronze_id", "Ajout seul", "Interne", "Aucun filtre (donnée brute)"]
+  silver.camera_events: ["Événements caméra valides, dernière version par chemin Lambda", "bronze.camera_events", "lambda_path + event_id", "event_id non nul, confiance entre 0 et 1", "Faible", "Suite camera_events (13 règles)"]
+  silver.transactions: ["Tickets valides, dernière version, suppressions marquées", "bronze.transactions", "lambda_path + transaction_id", "Statut autorisé, remboursement <= total", "Interne", "Suite transactions (14 règles)"]
+  silver.transaction_items: ["Lignes de ticket valides", "bronze.transaction_items", "lambda_path + item_id", "Montant = quantité x prix - remise", "Interne", "Suite transaction_items (13 règles)"]
+  silver.ref_cafes: ["Référentiel des cafés (fictifs)", "data/raw/cafes.csv", "cafe_id", "Unique", "Publique", "Contrôle par clé"]
+  silver.ref_products: ["Référentiel des produits et prix simulés", "data/raw/products.csv", "product_id", "Unique", "Publique", "Contrôle par clé"]
+  silver._ledger: ["Registre des partitions batch déjà intégrées", "Pipeline", "entity + batch_id", "Ajout seul", "Technique", "Sans objet"]
+  quarantine.rejected_records: ["Lignes rejetées avec leurs motifs", "Contrôle d'entrée Silver", "bronze_id", "reject_reasons non vide", "Interne", "Analyse manuelle"]
+  gold.fact_services: ["Boissons servies observées, batch et streaming réconciliés", "silver.camera_events", "event_id", "Un franchissement valide = une ligne", "Faible", "Unicité testée"]
+  gold.fact_sales: ["Lignes de vente nettes des annulations, remises et remboursements", "silver.transactions + silver.transaction_items", "item_id", "Jointure N-1 vers le ticket", "Interne", "Unicité testée"]
+  gold.fact_reconciliation: ["Fait de rapprochement services / ventes", "gold.gold_transaction_reconciliation", "cafe_id + date_key + time_key", "Une ligne par café et heure", "Interne", "Unicité testée"]
+  gold.fact_anomalies: ["Fait des anomalies", "gold.gold_anomalies", "anomaly_id", "Identifiant déterministe", "Interne : ne désigne jamais un employé", "Unicité testée"]
+  gold.fact_predictions: ["Fait des prévisions", "gold.gold_predictions", "cafe_id + date_key + time_key + model_name + prediction_type", "Prévision >= 0", "Interne", "Unicité testée"]
+  gold.dim_date: ["Calendrier", "Calculé", "date_key", "Unique", "Publique", "Sans objet"]
+  gold.dim_time: ["Heures de la journée", "Calculé", "time_key", "0 à 23", "Publique", "Sans objet"]
+  gold.dim_cafe: ["Cafés", "silver.ref_cafes", "cafe_id", "SCD type 1", "Publique", "Contrôle par clé"]
+  gold.dim_product: ["Produits", "silver.ref_products", "product_id", "SCD type 1", "Publique", "Contrôle par clé"]
+  gold.dim_location: ["Villes et régions", "silver.ref_cafes", "location_id", "Unique", "Publique", "Contrôle par clé"]
+  gold.dim_camera: ["Caméras installées", "silver.ref_cafes", "camera_id", "Unique", "Interne", "Contrôle par clé"]
+  gold.gold_service_counts: ["Boissons servies par heure et type d'objet", "gold.fact_services", "cafe_id + business_date + business_hour + object_type", "Comptages >= 0", "Interne", "Héritée de Silver"]
+  gold.gold_hourly_sales: ["Ventes horaires par café", "gold.fact_sales", "cafe_id + business_date + business_hour", "Montants nets", "Interne", "Héritée de Silver"]
+  gold.gold_daily_sales: ["Ventes journalières par café", "gold.fact_sales", "cafe_id + business_date", "Montants nets", "Interne", "Héritée de Silver"]
+  gold.gold_product_performance: ["Ventes par jour, café et produit", "gold.fact_sales", "cafe_id + business_date + product_id", "Montants nets", "Interne", "Héritée de Silver"]
+  gold.gold_cafe_performance: ["Performance cumulée des cafés", "gold.gold_transaction_reconciliation", "cafe_id", "Une ligne par café", "Interne", "Héritée de Silver"]
+  gold.gold_transaction_reconciliation: ["Boissons servies et facturées, écart, statut provisoire ou confirmée", "gold.fact_services + gold.fact_sales", "cafe_id + business_date + business_hour", "Taux NULL si aucune boisson servie", "Interne", "Scenario métier teste"]
+  gold.gold_anomalies: ["Écarts à vérifier, priorité et causes possibles", "gold.gold_transaction_reconciliation", "anomaly_id", "Ne constitue pas une preuve de fraude", "Interne : ne désigne jamais un employé", "Seuils configurables"]
+  gold.gold_demand_features: ["Variables du modèle de prévision, grille horaire complète", "gold.gold_transaction_reconciliation", "cafe_id + idx", "Uniquement des valeurs anterieures à l'heure cible", "Interne", "Absence de fuite testée"]
+  gold.gold_predictions: ["Prévisions et retour sur la période de test", "Modèles Spark MLlib", "cafe_id + business_date + target_hour + model_name + prediction_type", "Prévision >= 0", "Interne", "Comparaison au réel"]
+  gold.gold_kpi_summary: ["Indicateurs clés par café et pour la chaîne (ALL)", "Tables Gold", "cafe_id", "Une ligne par café + ALL", "Interne", "Scenario métier teste"]
+  gold.gold_lambda_overlap: ["Recouvrement des chemins batch et streaming", "gold.fact_sales + gold.fact_services", "business_date + lambda_origin + fact", "Comptages", "Technique", "Sans objet"]
+  gold.cube_sales: ["Cube GROUPING SETS temps x géographie x produit", "gold.fact_sales + dimensions", "niveaux + colonnes de niveau", "54 regroupements", "Interne", "Totaux compares aux faits"]
+  gold.cube_city_category_month: ["CUBE ville x catégorie x mois", "gold.fact_sales + dimensions", "city + category + year_month + grouping_level", "8 regroupements", "Interne", "Totaux compares aux faits"]
+  gold.rollup_time: ["ROLLUP année > mois > jour > heure", "gold.fact_sales + dimensions", "year + month + full_date + hour + grouping_level", "5 niveaux", "Interne", "Totaux compares aux faits"]
+columns:
+  event_id: Identifiant unique et stable d'un franchissement valide
+  cafe_id: Identifiant du café
+  business_date: Date locale Africa/Casablanca (AAAA-MM-JJ)
+  business_hour: Heure locale de 0 à 23
+  event_ts: Horodatage de référence en UTC
+  lambda_origin: Chemin d'origine - batch, stream ou both
+  lambda_path: Chemin d'arrivée - batch ou stream
+  payload: Charge utile JSON telle que reçue
+  lsn: Position dans le journal PostgreSQL (ordre des versions CDC)
+  version_ts: Horodatage de version utilise pour garder la dernière correction
+  gap: Boissons servies - boissons facturées
+  unexplained_gap: Écart diminue des boissons offertes enregistrées
+  gap_rate_pct: Écart / boissons servies x 100, NULL si aucune boisson servie
+  gap_status: provisoire avant expiration de la tolerance, confirmé ensuite
+  is_comparable: Faux si des ventes existent sans aucun service observe
+  estimated_loss: Estimation au prix moyen du café ce jour-la (produit inconnu)
+  net_amount: Montant net des remises, annulations et remboursements (MAD)
+  billed_quantity: Boissons facturées (hors offertes, annulées, remboursées en totalité)
+  confidence: Confiance du modèle de détection, entre 0 et 1
+  countable: Vrai si l'événement peut compter comme un service
+  reject_reasons: Règles critiques non respectées
+  # Métadonnées techniques
+  batch_id: Identifiant du lot d'ingestion
+  bronze_id: Empreinte unique de la ligne brute
+  source_type: Chemin d'arrivée - batch ou stream
+  source_system: Système producteur (caméra, caisse)
+  source: Origine de l'événement (simulation, export CaféVision, temps réel)
+  ingestion_timestamp: Arrivée dans Bronze (UTC)
+  processed_at: Intégration dans Silver (UTC)
+  computed_at: Calcul de la ligne (UTC)
+  op: "Opération CDC - c (création), u (mise à jour), d (suppression), r (snapshot)"
+  source_ts: Horodatage dans le système source (UTC)
+  event_timestamp: Horodatage métier lu dans le message (UTC)
+  kafka_topic: Topic Kafka d'origine
+  kafka_partition: Partition Kafka d'origine
+  kafka_offset: Position du message dans la partition Kafka
+  schema_version: Version du schéma de l'événement
+  is_deleted: Vrai si la ligne a été supprimée dans la base source
+  is_late: Vrai si la donnée est arrivée en retard
+  entity: Type de donnée contrôlée
+  record_key: Clé métier de la ligne rejetée
+  quarantined_at: Mise en quarantaine (UTC)
+  row_count: Nombre de lignes intégrées
+  data_status: Statut de la donnée (provisoire ou confirmée)
+  # Événements caméra
+  camera_id: Identifiant de la caméra
+  session_id: Session d'analyse vidéo
+  track_id: Identifiant de suivi attribué par ByteTrack
+  event_type: Type d'événement
+  object_type: "Objet détecté - cup, bottle ou glass (le type de boisson reste inconnu)"
+  direction: Sens du franchissement - service, return ou unknown
+  avg_confidence: Confiance moyenne des détections
+  is_service: Vrai si l'événement compte comme une boisson servie
+  late_events: Événements arrivés en retard
+  # Ventes
+  transaction_id: Identifiant du ticket
+  transaction_ts: Horodatage du ticket (UTC)
+  item_id: Identifiant de la ligne de ticket
+  product_id: Identifiant du produit
+  product_name: Nom du produit
+  category: Catégorie du produit
+  quantity: Quantité saisie
+  unit_price: Prix unitaire (MAD)
+  line_amount: Montant de la ligne (MAD)
+  discount_amount: Remise (MAD)
+  total_amount: Montant total du ticket (MAD)
+  refund_amount: Montant remboursé (MAD)
+  payment_method: Moyen de paiement
+  currency: Devise
+  status: Statut du ticket ou de l'anomalie
+  is_offered: Vrai si la boisson est offerte
+  is_valid: Vrai si la vente compte dans le chiffre d'affaires
+  offered_quantity: Boissons offertes
+  cancelled_quantity: Boissons annulées ou remboursées
+  revenue: Chiffre d'affaires net (MAD)
+  tickets: Nombre de tickets valides
+  all_tickets: Nombre de tickets, annules compris
+  cancelled_tickets: Nombre de tickets annules
+  avg_basket: Chiffre d'affaires / tickets valides (MAD)
+  # Mesures et rapprochement
+  served_drinks: Boissons servies vues par la caméra
+  billed_drinks: Boissons facturées
+  offered_drinks: Boissons offertes enregistrées
+  cancelled_drinks: Boissons annulées
+  comparable_served: Boissons servies dans les heures comparables
+  gap_drinks: Écart en nombre de boissons
+  gap_windows: Nombre de fenêtres café-heure avec écart
+  estimated_loss_low: Estimation basse au premier quartile des prix
+  estimated_loss_high: Estimation haute au troisieme quartile des prix
+  window_start_utc: Début de la fenêtre horaire (UTC)
+  window_end_utc: Fin de la fenêtre horaire (UTC)
+  anomaly_id: Identifiant déterministe de l'anomalie
+  anomaly_type: Catégorie d'anomalie à vérifier
+  anomalies: Nombre d'anomalies
+  magnitude: Ampleur de l'écart
+  priority: Priorité de verification - basse, moyenne ou haute
+  possible_causes: Causes possibles, sans conclusion de fraude
+  revenue_rank: Rang selon le chiffre d'affaires
+  revenue_per_day: Chiffre d'affaires moyen par jour actif (MAD)
+  active_days: Jours avec activité
+  peak_hour: Heure locale la plus chargée
+  top_product_id: Produit le plus vendu
+  # Dimensions
+  cafe_name: Nom du café
+  city: Ville
+  region: Région
+  location_id: Identifiant de la localisation
+  latitude: Latitude approximative de la ville
+  longitude: Longitude approximative de la ville
+  opening_hour: Heure d'ouverture
+  closing_hour: Heure de fermeture
+  is_open: Vrai si le café est ouvert à cette heure
+  date_key: Clé de la date (AAAAMMJJ)
+  time_key: Clé de l'heure (0 à 23)
+  full_date: Date
+  year: Année
+  quarter: Trimestre
+  month: Mois
+  day: Jour du mois
+  year_month: Année et mois (AAAA-MM)
+  iso_year: Année ISO
+  iso_week: Semaine ISO
+  day_of_week: "Jour de la semaine, 1 = lundi"
+  day_of_month: Jour du mois
+  day_part: Moment de la journée
+  is_weekend: Vrai le samedi et le dimanche
+  hour: Heure locale de 0 à 23
+  # Cube OLAP
+  fact: Fait agrégé dans la cellule du cube
+  grouping_level: Valeur de GROUPING_ID
+  time_level: Niveau de la hiérarchie temporelle
+  geo_level: Niveau de la hiérarchie géographique
+  product_level: Niveau de la hiérarchie produit
+  # Prevision
+  idx: Numéro d'heure calendaire, croissant pour chaque café
+  target_hour: Heure prévue
+  served_lag_1: Boissons servies l'heure précédente
+  served_lag_24: Boissons servies à la même heure la veille
+  served_lag_168: Boissons servies à la même heure une semaine plus tot
+  billed_lag_1: Boissons facturées l'heure précédente
+  billed_lag_24: Boissons facturées à la même heure la veille
+  rolling_3h: Moyenne des trois heures précédentes
+  rolling_24h: Moyenne des vingt-quatre heures précédentes
+  hist_avg_cafe: Moyenne historique du café, passé uniquement
+  hist_avg_cafe_hour: Moyenne historique du café à cette heure, passé uniquement
+  hour_sin: Heure encodée (sinus)
+  hour_cos: Heure encodée (cosinus)
+  dow_sin: Jour de la semaine encodé (sinus)
+  dow_cos: Jour de la semaine encodé (cosinus)
+  has_full_history: Vrai si tous les retards sont disponibles
+  actual_drinks: Demande réelle
+  predicted_drinks: Demande prévue
+  prediction_type: "test (évaluation) ou prochaîne_heure"
+  predicted_at: Date du calcul de la prévision (UTC)
+  model_name: Nom du modèle
+  is_champion: Vrai pour le modèle retenu
+  training_id: Identifiant de l'entraînement
