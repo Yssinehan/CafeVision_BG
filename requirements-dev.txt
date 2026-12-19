@@ -1,0 +1,4 @@
+# Outils de test (installes aussi dans l'image pour executer Pytest en conteneur)
+pytest==8.4.2
+pytest-timeout==2.4.0
+ruff==0.13.1

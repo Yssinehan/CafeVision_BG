@@ -1,0 +1,58 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# Donnees volumineuses (reproductibles via generators/)
+data/raw/*
+data/bronze/*
+data/silver/*
+data/gold/*
+data/quarantine/*
+data/checkpoints/*
+!data/*/.gitkeep
+*.parquet
+# Videos et modeles
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.pt
+*.onnx
+*.engine
+models/
+# MLflow, Spark, Airflow
+mlruns/
+mlartifacts/
+spark-warehouse/
+metastore_db/
+derby.log
+airflow.db
+# Journaux, rapports regeneres, temporaires
+logs/*
+!logs/.gitkeep
+quality/reports/*
+!quality/reports/.gitkeep
+!quality/reports/exemple_*
+reports/runtime/
+tmp/
+*.tmp
+~$*
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Presentation (npm)
+node_modules/
