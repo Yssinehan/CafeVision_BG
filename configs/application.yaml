@@ -1,0 +1,75 @@
+# Configuration metier et technique (aucun secret ici : voir .env)
+project:
+  name: CafeVision Big Data Analytics
+  schema_version: "1.0"
+  timezone: Africa/Casablanca
+  currency: MAD
+
+generator:
+  seed: 20262027
+  end_date: "2026-12-18"      # date fixe = reproductible ; "auto" = hier
+  pos_history_days: 2         # derniers jours aussi charges dans PostgreSQL (recouvrement batch/CDC)
+  profiles:
+    demo:    { cafes: 3,   days: 42,  drinks_per_day: 200 }
+    medium:  { cafes: 10,  days: 90,  drinks_per_day: 400 }
+    bigdata: { cafes: 100, days: 365, drinks_per_day: 600 }
+  rates:
+    unbilled: 0.015           # service jamais facture
+    offered: 0.02
+    cancelled: 0.015
+    refunded: 0.006
+    discount: 0.05
+    late_billing: 0.02        # enregistrement en caisse tardif
+    late_event: 0.01          # evenement camera recu en retard
+    duplicate: 0.005
+    missing: 0.002
+    invalid: 0.002
+    missed_detection: 0.01
+    false_detection: 0.01
+    non_countable: 0.04       # detections non comptables (retour, passage sans service)
+
+quality:
+  min_confidence: 0.50        # sous ce seuil, l'evenement est conserve mais non comptable
+  object_types: [cup, bottle, glass]
+  directions: [service, return, unknown]
+  statuses: [paid, cancelled, refunded, pending]
+  max_quantity: 50
+  max_unit_price: 500
+  max_future_minutes: 10
+  alert_conformity_pct: 95
+
+reconciliation:
+  tolerance_minutes: 120      # avant ce delai, l'ecart est "provisoire"
+  min_gap_units: 3            # ecart horaire minimal pour lever une anomalie
+  min_gap_rate: 0.25
+  high_gap_units: 10
+  medium_gap_units: 6
+  cancel_rate_alert: 0.10
+  cancel_min_tickets: 20
+
+ml:
+  experiment: CafeVision_Demand_Forecasting
+  seed: 42
+  split: { train: 0.70, validation: 0.15 }
+  random_forest:
+    - { numTrees: 60, maxDepth: 6, minInstancesPerNode: 5 }
+    - { numTrees: 100, maxDepth: 8, minInstancesPerNode: 5 }
+  gbt: { maxIter: 40, maxDepth: 4, stepSize: 0.1 }
+
+kafka:
+  topics:
+    camera: cafevision.camera.events
+    services: cafevision.services
+    transactions: cafevision.pos.transactions
+    items: cafevision.pos.transaction_items
+    anomalies: cafevision.anomalies
+    dead_letter: cafevision.dead-letter
+
+adapter:
+  # Correspondance entre les directions exportees par CafeVision et le schema evenementiel
+  direction_map: { positive: service, negative: return, "": service }
+
+retention:                    # durees proposees, appliquees par scripts/purge (processing.pipeline retention)
+  bronze_days: 400
+  quarantine_days: 90
+  monitoring_days: 180

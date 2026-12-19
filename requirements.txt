@@ -1,0 +1,18 @@
+# Dependances d'execution (image cafevision-bigdata/pipeline, Python 3.11)
+# Spark 3.5.6 <-> Delta 3.3.2 <-> Scala 2.12 <-> Java 17 : matrice officiellement compatible
+pyspark==3.5.6
+delta-spark==3.3.2
+great-expectations==1.5.11
+mlflow==2.22.2
+confluent-kafka==2.11.1
+psycopg2-binary==2.9.10
+SQLAlchemy==2.0.43
+numpy==1.26.4
+pandas==2.1.4
+pyarrow==17.0.0
+PyYAML==6.0.2
+requests==2.32.5
+streamlit==1.49.1
+plotly==6.3.0
+matplotlib==3.9.4
+setuptools==75.8.0

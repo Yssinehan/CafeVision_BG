@@ -1,0 +1,9 @@
+# Generation des livrables academiques (environnement .venv local)
+python-docx==1.2.0
+python-pptx==1.0.2
+matplotlib==3.9.4
+Markdown==3.9
+psycopg2-binary==2.9.10
+PyYAML==6.0.2
+pypdf==6.1.0
+playwright==1.55.0
