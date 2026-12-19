@@ -1,0 +1,21 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "tasks.max": "1",
+  "plugin.name": "pgoutput",
+  "database.port": "5432",
+  "database.user": "debezium",
+  "database.dbname": "cafevision_pos",
+  "topic.prefix": "cafevision",
+  "table.include.list": "pos.transactions,pos.transaction_items",
+  "publication.name": "cafevision_pub",
+  "publication.autocreate.mode": "disabled",
+  "slot.name": "cafevision_slot",
+  "snapshot.mode": "initial",
+  "decimal.handling.mode": "string",
+  "tombstones.on.delete": "true",
+  "errors.log.enable": "true",
+  "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "key.converter.schemas.enable": "false",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false"
+}
