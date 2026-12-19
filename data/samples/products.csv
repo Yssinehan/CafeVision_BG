@@ -1,0 +1,11 @@
+product_id,product_name,category,unit_price
+P001,Espresso,Café,12.0
+P002,Café crème,Café,14.0
+P003,Cappuccino,Café,20.0
+P004,Café au lait,Café,15.0
+P005,Thé marocain,Thé,13.0
+P006,Jus d'orange,Boisson froide,18.0
+P007,Eau minérale,Boisson froide,8.0
+P008,Soda,Boisson froide,15.0
+P009,Chocolat chaud,Boisson chaude,19.0
+P010,Latte,Café,22.0

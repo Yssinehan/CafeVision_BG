@@ -1,0 +1,5 @@
+event_id,track_id,timestamp_s,beverage_type,object_type,confidence,direction,source,model_name
+11111111-0000-4000-8000-000000000001,1,8.200,indetermine,cup,0.9100,positive,video,yolo26n.pt
+11111111-0000-4000-8000-000000000002,2,12.400,indetermine,bottle,0.8700,positive,video,yolo26n.pt
+11111111-0000-4000-8000-000000000003,3,20.100,indetermine,cup,0.7800,negative,video,yolo26n.pt
+11111111-0000-4000-8000-000000000004,5,31.750,indetermine,cup,0.8300,positive,video,yolo26n.pt

@@ -1,0 +1,4 @@
+cafe_id,cafe_name,city,region,latitude,longitude,opening_hour,closing_hour,camera_id
+CAFE_001,Café Casablanca 1,Casablanca,Casablanca-Settat,33.5731,-7.5898,7,23,CAM_001
+CAFE_002,Café Rabat 1,Rabat,Rabat-Salé-Kénitra,34.0209,-6.8416,7,23,CAM_002
+CAFE_003,Café Marrakech 1,Marrakech,Marrakech-Safi,31.6295,-7.9811,7,23,CAM_003
