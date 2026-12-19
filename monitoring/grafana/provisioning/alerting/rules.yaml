@@ -1,0 +1,89 @@
+# Alertes evaluees par Grafana (affichees dans l'interface ; aucun envoi externe n'est configure)
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: cafevision
+    folder: CafeVision
+    interval: 1m
+    rules:
+      - uid: cv-errors
+        title: "Étape de pipeline en erreur"
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Une étape à echoue depuis moins d'une heure. Voir la page Administration ou les logs Airflow."
+        labels: { projet: cafevision }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: cafevision-pg
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: "SELECT count(*)::float AS v FROM monitoring.pipeline_runs WHERE status='failed' AND started_at > now() - interval '1 hour'"
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: cv-reject
+        title: "Taux de rejet supérieur à 5 %"
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Plus de 5 % des lignes reçues depuis une heure sont rejetées."
+        labels: { projet: cafevision }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: cafevision-pg
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: "SELECT coalesce(100.0*sum(rejected)/nullif(sum(received),0),0)::float AS v FROM monitoring.ingestion_metrics WHERE measured_at > now() - interval '1 hour'"
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+      - uid: cv-fresh
+        title: "Données non actualisées depuis 24 heures"
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Aucun lot intégré depuis plus de 24 heures."
+        labels: { projet: cafevision }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: cafevision-pg
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: "SELECT coalesce(extract(epoch FROM now()-max(measured_at))/3600,0)::float AS v FROM monitoring.ingestion_metrics"
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [24] }
