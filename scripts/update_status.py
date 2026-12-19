@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = {".py", ".sql", ".sh", ".ps1", ".yml", ".yaml", ".json", ".css", ".md", ".Dockerfile", ".toml", ".ini"}
-SKIP = {".git", ".venv", "__pycache__", "raw", ".pytest_cache", ".ruff_cache", "node_modules"}
+SKIP = {".git", "runtime", ".venv", "__pycache__", "raw", ".pytest_cache", ".ruff_cache", "node_modules"}
 A, B = "<!-- inventaire:debut -->", "<!-- inventaire:fin -->"
 
 
@@ -19,7 +19,7 @@ def main() -> None:
         names = ", ".join(f.name for f in files[:5]) + (", ..." if len(files) > 5 else "")
         rows.append(f"| {d.name}/ | {len(files)} | {lines} | {names or '(vide pour le moment)'} |")
         total_f, total_l = total_f + len(files), total_l + lines
-    block = "\n".join([A, f"Releve automatique du {datetime.now():%d/%m/%Y a %H:%M} : **{total_f} fichiers, {total_l} lignes** (hors racine et donnees brutes).", "",
+    block = "\n".join([A, f"Relevé automatique du {datetime.now():%d/%m/%Y à %H:%M} : **{total_f} fichiers, {total_l} lignes** (hors racine et données brutes).", "",
                        "| Dossier | Fichiers | Lignes | Contenu |", "|---|---|---|---|", *rows, B])
     f = ROOT / "PROJECT_STATUS.md"
     text = f.read_text(encoding="utf-8")
