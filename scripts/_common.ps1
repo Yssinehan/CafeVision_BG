@@ -26,6 +26,7 @@ function Assert-Setup {
 }
 
 function Invoke-Compose {
+    $ErrorActionPreference = 'Continue'  # PowerShell 5.1 : docker écrit sa progression sur stderr, ce n'est pas une erreur
     docker compose --project-directory $Root @args
     if ($LASTEXITCODE -ne 0) { throw "docker compose $args : échec (code $LASTEXITCODE)" }
 }

@@ -8,6 +8,7 @@ param([ValidateSet('unit', 'integration', 'all')][string]$Suite = 'unit')
 Assert-Setup
 New-Item -ItemType Directory -Force (Join-Path $Root 'reports\tests') | Out-Null
 $failed = 0
+$ErrorActionPreference = 'Continue'  # la sortie d'erreur de docker n'est pas un échec : on contrôle le code de retour
 foreach ($s in $(if ($Suite -eq 'all') { 'unit', 'integration' } else { $Suite })) {
     Write-Step "Tests : $s"
     if ($s -eq 'integration') {
