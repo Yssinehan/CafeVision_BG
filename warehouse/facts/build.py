@@ -13,7 +13,9 @@ from pyspark.sql import functions as F
 from processing import lake
 
 TABLES = ["fact_sales", "fact_services", "fact_reconciliation", "fact_anomalies", "fact_predictions"]
-KEY = F.regexp_replace("business_date", "-", "").cast("int").alias("date_key")
+def date_key():
+    """Fonction et non constante : une expression Spark ne peut pas etre creee a l'import, avant la session."""
+    return F.regexp_replace("business_date", "-", "").cast("int").alias("date_key")
 
 
 def build(spark: SparkSession, dates: list[str] | None = None) -> None:
@@ -24,8 +26,8 @@ def build(spark: SparkSession, dates: list[str] | None = None) -> None:
         df = lake.read(spark, "gold", src)
         if dates is not None:
             df = df.where(F.col("business_date").isin(dates))
-        lake.overwrite(df.select(KEY, F.col("business_hour").alias("time_key"), "cafe_id", "business_date", *cols), "gold", name, dates, "business_date")
+        lake.overwrite(df.select(date_key(), F.col("business_hour").alias("time_key"), "cafe_id", "business_date", *cols), "gold", name, dates, "business_date")
     if lake.exists(spark, "gold", "gold_predictions"):
         df = lake.read(spark, "gold", "gold_predictions")
-        lake.overwrite(df.select(KEY, F.col("target_hour").alias("time_key"), "cafe_id", "model_name", "prediction_type", "predicted_drinks", "actual_drinks", "training_id"),
+        lake.overwrite(df.select(date_key(), F.col("target_hour").alias("time_key"), "cafe_id", "model_name", "prediction_type", "predicted_drinks", "actual_drinks", "training_id"),
                        "gold", "fact_predictions")
