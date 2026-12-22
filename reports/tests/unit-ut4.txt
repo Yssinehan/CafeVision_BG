@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: /tmp/pc
+rootdir: /app
+configfile: pytest.ini
+plugins: timeout-2.4.0, anyio-4.16.0
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 1 item
+
+tests/unit/test_entrypoints.py::test_stream_job_imports_without_spark_session PASSED [100%]
+
+------------- generated xml file: /app/reports/tests/unit-ut4.xml --------------
+============================== 1 passed in 8.80s ===============================

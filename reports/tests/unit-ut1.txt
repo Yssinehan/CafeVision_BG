@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: /tmp/pc
+rootdir: /app
+configfile: pytest.ini
+plugins: timeout-2.4.0, anyio-4.16.0
+timeout: 1800.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 12 items
+
+tests/unit/test_business_scenario.py::test_reference_scenario PASSED     [  8%]
+tests/unit/test_business_scenario.py::test_technical_duplicate_changes_nothing PASSED [ 16%]
+tests/unit/test_business_scenario.py::test_same_data_in_both_lambda_paths_counted_once PASSED [ 25%]
+tests/unit/test_business_scenario.py::test_rerun_is_idempotent PASSED    [ 33%]
+tests/unit/test_business_scenario.py::test_late_transaction_updates_reconciliation PASSED [ 41%]
+tests/unit/test_business_scenario.py::test_cancellation_through_cdc PASSED [ 50%]
+tests/unit/test_business_scenario.py::test_older_version_never_overwrites_newer PASSED [ 58%]
+tests/unit/test_business_scenario.py::test_hard_delete_through_cdc PASSED [ 66%]
+tests/unit/test_business_scenario.py::test_refunds_discounts_and_offers PASSED [ 75%]
+tests/unit/test_business_scenario.py::test_zero_served_has_null_rate_and_is_not_comparable PASSED [ 83%]
+tests/unit/test_business_scenario.py::test_gap_is_provisional_until_tolerance_expires PASSED [ 91%]
+tests/unit/test_business_scenario.py::test_anomaly_is_raised_once PASSED [100%]
+
+------------- generated xml file: /app/reports/tests/unit-ut1.xml --------------
+======================= 12 passed in 1745.96s (0:29:05) ========================

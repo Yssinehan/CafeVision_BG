@@ -5,6 +5,7 @@ Rien n'est saisi a la main : une valeur absente est indiquee comme non mesuree.
 """
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,7 +70,7 @@ def main():
     mb = q("SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s), max(duration_s) FROM monitoring.pipeline_runs WHERE stage='stream_microbatch' AND status='success'")[0]
     run = q("SELECT run_id FROM monitoring.pipeline_runs WHERE run_id LIKE 'batch-%' AND stage='report' AND status='success' ORDER BY started_at DESC LIMIT 1")
     steps = q(f"SELECT stage, status, duration_s, rows_out FROM monitoring.pipeline_runs WHERE run_id='{run[0][0]}' ORDER BY started_at") if run else []
-    air = q("SELECT run_id, count(DISTINCT stage) FILTER (WHERE status='success'), sum(duration_s) FILTER (WHERE status='success') FROM monitoring.pipeline_runs WHERE run_id LIKE 'airflow-%' GROUP BY 1 ORDER BY min(started_at) DESC LIMIT 1")
+    air = q("SELECT run_id, count(DISTINCT stage) FILTER (WHERE status='success'), sum(duration_s) FILTER (WHERE status='success') FROM monitoring.pipeline_runs WHERE run_id LIKE 'airflow-%' GROUP BY 1 ORDER BY 2 DESC, min(started_at) DESC LIMIT 1")  # DAG complet, pas le DAG qualite
 
     ts = tests()
     t_rows = [("Unitaires" if s == "unit" else "Intégration", *((r["total"], r["passed"], r["failed"], r["skipped"], f"{r['seconds'] / 60:.0f} min") if r else ("non exécutés", "", "", "", ""))) for s, r in ts]
@@ -77,7 +78,7 @@ def main():
     m_rows = [(f"**{names.get(n, n)}** (retenu)" if c else names.get(n, n), fr(mae, 2), fr(rmse, 2), fr(r2, 3), fr(v, 2)) for n, c, mae, rmse, r2, v, *_ in ml]
     layer = {"bronze": "Bronze", "silver": "Silver", "gold": "Gold", "quarantine": "Quarantaine"}
     summary = "\n\n".join([
-        f"Relevé automatique du {datetime.now(timezone.utc):%d/%m/%Y à %H:%M} UTC, dataset synthétique `{manifest['dataset_version']}`, du {d1} au {d2}.",
+        f"Relevé automatique du {datetime.now(timezone.utc):%d/%m/%Y à %H:%M} UTC, dataset synthétique `{manifest['dataset_version']}`, du {manifest['start']} au {manifest['end']} ; ventes simulées en direct comprises jusqu'au {d2}.",
         table(("Indicateur", "Valeur"), [("Boissons servies (caméra)", fr(k[0])), ("Boissons facturées (caisse)", fr(k[1])), ("Écart sur les heures comparables", f"{fr(k[2])} boissons, {fr(k[3], 2)} %"),
               ("Chiffre d'affaires net", f"{fr(k[4], 2)} MAD"), ("Panier moyen", f"{fr(k[5], 2)} MAD sur {fr(k[6])} tickets"), ("Anomalies à vérifier", fr(k[7])), ("Heure de pointe", f"{k[8]} h")], (1,)),
         table(("Modèle (jeu de test)", "MAE", "RMSE", "R²", "RMSE validation"), m_rows, (1, 2, 3, 4)),
@@ -93,7 +94,7 @@ def main():
     T = dict(ts)
     champion = next((m for m in ml if m[1]), None)
     base = min((m for m in ml if m[0] in ("moyenne_historique", "semaine_precedente")), key=lambda m: m[3], default=None)
-    facts = {"version": manifest["dataset_version"], "debut": jour(d1), "fin": jour(d2), "servies": fr(k[0]), "facturees": fr(k[1]), "ecart": fr(k[2]), "taux_ecart": fr(k[3], 2), "ca": fr(k[4]), "panier": fr(k[5], 2),
+    facts = {"version": manifest["dataset_version"], "debut": jour(manifest["start"]), "fin": jour(manifest["end"]), "servies": fr(k[0]), "facturees": fr(k[1]), "ecart": fr(k[2]), "taux_ecart": fr(k[3], 2), "ca": fr(k[4]), "panier": fr(k[5], 2),
              "tickets": fr(k[6]), "anomalies": fr(k[7]), "pointe": k[8], "evenements": fr(manifest["rows"]["camera_events"]), "tickets_bruts": fr(manifest["rows"]["transactions"]), "lignes_brutes": fr(manifest["rows"]["transaction_items"]),
              "q_recues": fr(sum(r[1] for r in qual)), "q_rejetees": fr(sum(r[3] for r in qual)), "q_doublons": fr(sum(r[4] for r in qual)), "q_taux": fr(100 * sum(r[2] for r in qual) / max(1, sum(r[1] for r in qual)), 2),
              "bronze": fr(next((v[2] for v in vol if v[0] == "bronze"), None)), "silver": fr(next((v[2] for v in vol if v[0] == "silver"), None)), "gold": fr(next((v[2] for v in vol if v[0] == "gold"), None)),
@@ -101,7 +102,7 @@ def main():
              "airflow_etapes": air[0][1] if air else "non mesuré", "airflow_min": fr(float(air[0][2]) / 60, 0) if air else "non mesuré"}
     if champion and base:
         facts |= {"modele": names[champion[0]], "mae": fr(champion[2], 2), "rmse": fr(champion[3], 2), "r2": fr(champion[4], 3), "base": names[base[0]].replace("Référence : ", ""), "base_mae": fr(base[2], 2), "base_rmse": fr(base[3], 2), "base_r2": fr(base[4], 3),
-                  "gain": fr(100 * (1 - champion[3] / base[3]), 1), "test_debut": jour(champion[8]), "test_fin": jour(champion[9]), "test_lignes": fr(champion[7]), "train_lignes": fr(champion[6])}
+                  "gain": fr(100 * (1 - champion[3] / base[3]), 1), "gbt_rmse": fr(next((m[3] for m in ml if m[0] == "gbt"), None), 2), "test_debut": jour(champion[8]), "test_fin": jour(champion[9]), "test_lignes": fr(champion[7]), "train_lignes": fr(champion[6])}
     for s_, r in T.items():
         facts |= {f"t_{s_}_total": r["total"] if r else "non exécutés", f"t_{s_}_ok": r["passed"] if r else "non exécutés", f"t_{s_}_ko": r["failed"] if r else "non exécutés"}
     tables = {"ml": table(("Modèle (jeu de test)", "MAE", "RMSE", "R²", "RMSE validation"), m_rows, (1, 2, 3, 4)), "tests": table(("Suite", "Total", "Réussis", "Échoués", "Ignorés", "Durée"), t_rows, (1, 2, 3, 4, 5)),
@@ -122,4 +123,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # console Windows en cp1252
     main()
