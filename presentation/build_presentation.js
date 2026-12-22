@@ -61,7 +61,7 @@ for (const t of ["Introduction", "Plateforme", "Analyse et IA", "Exploitation", 
 // 1. Garde
 {
   const s = slide("GARDE", "Introduction", "CaféVision Big Data Analytics", "Bonjour. Nous présentons CaféVision Big Data Analytics, une plateforme qui rapproche les boissons servies, vues par une caméra, et les boissons facturées, enregistrées par la caisse. Présenter les membres du trinôme.");
-  s.addText([{ text: "Comparer les boissons servies et facturées, et prévoir la demande", options: { breakLine: true } }, { text: " ", options: { fontSize: 10, breakLine: true } }, { text: "Yassine HANNAOUI · Membre 2 à renseigner · Membre 3 à renseigner", options: { fontSize: 16, breakLine: true } }, { text: "EMSI · Intelligence Artificielle et Big Data · 5IADM G5 · 2026-2027", options: { fontSize: 16 } }], { placeholder: "body" });
+  s.addText([{ text: "Comparer les boissons servies et facturées, et prévoir la demande", options: { breakLine: true } }, { text: " ", options: { fontSize: 10, breakLine: true } }, { text: "Yassine HANNAOUI · Alaa BOUALI · Yahya CHEIKH LAHLOU", options: { fontSize: 16, breakLine: true } }, { text: "EMSI · Intelligence Artificielle et Big Data · 5IADM G5 · 2026-2027", options: { fontSize: 16 } }], { placeholder: "body" });
   const disc = (name, x, y, d, color) => s.addShape(pres.ShapeType.ellipse, { x, y, w: d, h: d, fill: { color }, line: { color, width: 0 }, objectName: name });
   disc("Soucoupe", 9.35, 2.1, 3.3, C.background2); // tasse vue de dessus, comme la camera la voit
   s.addShape(pres.ShapeType.roundRect, { x: 11.9, y: 3.57, w: 0.75, h: 0.36, rectRadius: 0.16, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: "Anse" });

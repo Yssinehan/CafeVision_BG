@@ -17,9 +17,8 @@
 
 ## À faire par l'équipe
 
-- Écrire les noms et les contributions réelles des membres 2 et 3 (fiche, rapport, présentation).
+- Remplir la contribution réelle de chaque membre dans la fiche de contribution, puis la signer.
 - Faire valider le sujet par l'enseignant et vérifier qu'il n'est pas déjà pris.
-- Publier le dépôt sur GitHub : rien n'a été publié.
 
 ## Inventaire du dossier
 

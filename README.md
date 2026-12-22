@@ -2,7 +2,7 @@
 
 Plateforme qui compare les boissons **servies**, observées par caméra, aux boissons **facturées** en caisse, pour une chaîne de cafés. Elle repère les écarts à vérifier, analyse l'activité et prévoit la demande de la prochaine heure.
 
-Projet académique EMSI, filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5, module *Processus Décisionnel Big Data*, 2026-2027. Auteur principal : Yassine HANNAOUI.
+Projet académique EMSI, filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5, module *Processus Décisionnel Big Data*, 2026-2027. Équipe : Yassine HANNAOUI (auteur principal), Alaa BOUALI et Yahya CHEIKH LAHLOU.
 
 > **Données simulées.** Les cafés, les ventes et les événements caméra fournis ici sont synthétiques. Aucune image ni donnée personnelle n'est présente. Un écart est un point à vérifier, jamais une preuve de fraude.
 
@@ -244,8 +244,8 @@ Les tests unitaires couvrent la génération, les schémas, la qualité, le déd
 
 | Membre | Périmètre proposé |
 |---|---|
-| Membre 1, *à renseigner* | Ingestion, Kafka, Debezium, lakehouse, qualité |
+| Alaa BOUALI | Ingestion, Kafka, Debezium, lakehouse, qualité |
 | Yassine HANNAOUI | Vision artificielle, Spark SQL, analytics, machine learning |
-| Membre 3, *à renseigner* | Airflow, MLflow, visualisation, monitoring, gouvernance |
+| Yahya CHEIKH LAHLOU | Airflow, MLflow, visualisation, monitoring, gouvernance |
 
 La répartition est une proposition. La [fiche de contribution](docs/livrables/fiche_contribution.md) est à compléter par les trois membres.
