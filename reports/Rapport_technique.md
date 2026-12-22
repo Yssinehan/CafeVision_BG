@@ -7,8 +7,8 @@ Filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5
 Module Processus Décisionnel Big Data
 Année universitaire 2026-2027
 **Yassine HANNAOUI**, auteur principal
-Membre 2 : à renseigner
-Membre 3 : à renseigner
+**Alaa BOUALI**
+**Yahya CHEIKH LAHLOU**
 <!-- /cover -->
 
 > Toutes les données utilisées sont synthétiques. Les résultats de ce rapport ont été relevés automatiquement sur la plateforme (fichier docs/resultats.json), sur le dataset demo-d07f295f5a.

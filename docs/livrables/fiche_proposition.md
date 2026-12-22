@@ -5,7 +5,7 @@
 | **Titre** | CaféVision Big Data Analytics : plateforme de pilotage d'une chaîne de cafés |
 | **Établissement** | EMSI, filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5 |
 | **Module** | Processus Décisionnel Big Data, année 2026-2027 |
-| **Équipe** | Yassine HANNAOUI (auteur principal) ; membre 2 : à renseigner ; membre 3 : à renseigner |
+| **Équipe** | Yassine HANNAOUI (auteur principal) ; Alaa BOUALI ; Yahya CHEIKH LAHLOU |
 
 ## Problématique
 
@@ -37,4 +37,4 @@ Plateforme exécutable avec Docker Compose, tests, dashboard, rapport technique,
 |---|---|
 | Validation du sujet par l'enseignant | **À confirmer** |
 | Absence de doublon avec un autre groupe | **À confirmer** |
-| Noms et répartition des membres 2 et 3 | **À renseigner** |
+| Répartition réelle du travail entre les trois membres | **À confirmer** |

@@ -12,9 +12,9 @@
 
 | Membre | Périmètre proposé | Dossiers concernés | Réalisé (à remplir) |
 |---|---|---|---|
-| Membre 1 : *nom à renseigner* | Ingestion, Kafka, Debezium, lakehouse, qualité | `ingestion/`, `database/`, `processing/bronze`, `processing/silver`, `processing/streaming`, `quality/` | |
+| **Alaa BOUALI** | Ingestion, Kafka, Debezium, lakehouse, qualité | `ingestion/`, `database/`, `processing/bronze`, `processing/silver`, `processing/streaming`, `quality/` | |
 | **Yassine HANNAOUI** | Vision artificielle et adaptateur CaféVision, Spark SQL, analytics, machine learning | `ingestion/cafevision_adapter.py`, `processing/gold`, `warehouse/`, `machine_learning/` | |
-| Membre 3 : *nom à renseigner* | Airflow, MLflow, visualisation, monitoring, gouvernance | `orchestration/`, `dashboard/`, `monitoring/`, `governance/` | |
+| **Yahya CHEIKH LAHLOU** | Airflow, MLflow, visualisation, monitoring, gouvernance | `orchestration/`, `dashboard/`, `monitoring/`, `governance/` | |
 
 ## Travaux communs proposés
 
@@ -28,6 +28,6 @@ Un assistant de programmation par IA (Claude Code) a été utilisé pour la conc
 
 | Membre | Date | Signature |
 |---|---|---|
-| | | |
+| Alaa BOUALI | | |
 | Yassine HANNAOUI | | |
-| | | |
+| Yahya CHEIKH LAHLOU | | |
