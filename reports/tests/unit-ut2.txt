@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: /tmp/pc
+rootdir: /app
+configfile: pytest.ini
+plugins: timeout-2.4.0, anyio-4.16.0
+timeout: 1800.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 17 items
+
+tests/unit/test_generation_ingestion.py::test_generation_is_reproducible PASSED [  5%]
+tests/unit/test_generation_ingestion.py::test_volume_and_relations PASSED [ 11%]
+tests/unit/test_generation_ingestion.py::test_controlled_defects_exist PASSED [ 17%]
+tests/unit/test_generation_ingestion.py::test_existing_dataset_is_protected PASSED [ 23%]
+tests/unit/test_generation_ingestion.py::test_live_simulation_is_shared_between_scripts PASSED [ 29%]
+tests/unit/test_generation_ingestion.py::test_adapter_maps_cafevision_export PASSED [ 35%]
+tests/unit/test_generation_ingestion.py::test_adapter_rejects_unknown_csv PASSED [ 41%]
+tests/unit/test_generation_ingestion.py::test_event_id_survives_tracker_restart PASSED [ 47%]
+tests/unit/test_generation_ingestion.py::test_schema_errors PASSED       [ 52%]
+tests/unit/test_generation_ingestion.py::test_debezium_envelopes PASSED  [ 58%]
+tests/unit/test_generation_ingestion.py::test_bronze_history_is_idempotent PASSED [ 64%]
+tests/unit/test_quality_silver.py::test_expectations_match_row_level_rules PASSED [ 70%]
+tests/unit/test_quality_silver.py::test_invalid_rows_are_quarantined_with_reasons PASSED [ 76%]
+tests/unit/test_quality_silver.py::test_invalid_pos_rows PASSED          [ 82%]
+tests/unit/test_quality_silver.py::test_low_confidence_and_non_countable_are_not_services PASSED [ 88%]
+tests/unit/test_quality_silver.py::test_local_time_and_standardisation PASSED [ 94%]
+tests/unit/test_quality_silver.py::test_html_report PASSED               [100%]
+
+------------- generated xml file: /app/reports/tests/unit-ut2.xml --------------
+======================== 17 passed in 419.14s (0:06:59) ========================

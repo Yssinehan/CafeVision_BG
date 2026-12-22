@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: /tmp/pc
+rootdir: /app
+configfile: pytest.ini
+plugins: timeout-2.4.0, anyio-4.16.0
+timeout: 1800.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 10 items
+
+tests/unit/test_warehouse_ml.py::test_pipeline_accounts_for_every_row PASSED [ 10%]
+tests/unit/test_warehouse_ml.py::test_facts_have_unique_keys PASSED      [ 20%]
+tests/unit/test_warehouse_ml.py::test_star_joins_do_not_multiply PASSED  [ 30%]
+tests/unit/test_warehouse_ml.py::test_cube_totals_match_facts PASSED     [ 40%]
+tests/unit/test_warehouse_ml.py::test_features_have_no_leakage PASSED    [ 50%]
+tests/unit/test_warehouse_ml.py::test_lags_and_status PASSED             [ 60%]
+tests/unit/test_warehouse_ml.py::test_silent_period_is_not_a_zero PASSED [ 70%]
+tests/unit/test_warehouse_ml.py::test_training_reload_and_prediction PASSED [ 80%]
+tests/unit/test_warehouse_ml.py::test_r2_undefined_on_constant_target PASSED [ 90%]
+tests/unit/test_warehouse_ml.py::test_every_business_query_runs PASSED   [100%]
+
+=============================== warnings summary ===============================
+tests/unit/test_warehouse_ml.py::test_pipeline_accounts_for_every_row
+  /usr/local/lib/python3.11/site-packages/mlflow/utils/pydantic_utils.py:33: PydanticDeprecatedSince212: Using `@model_validator` with mode='after' on a classmethod is deprecated. Instead, use an instance method. See the documentation at https://pydantic.dev/docs/validation/2.14/concepts/validators/#model-after-validator. Deprecated in Pydantic V2.12 to be removed in V3.0.
+    return pydantic_model_validator(mode=mode)(func)
+
+tests/unit/test_warehouse_ml.py::test_pipeline_accounts_for_every_row
+  /usr/local/lib/python3.11/site-packages/mlflow/gateway/config.py:454: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Route(ConfigModel):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------- generated xml file: /app/reports/tests/unit-ut3.xml --------------
+================== 10 passed, 2 warnings in 543.17s (0:09:03) ==================

@@ -1,0 +1,7 @@
+{
+  "name": "cafevision-presentation",
+  "private": true,
+  "description": "Source de la presentation CafeVision (PowerPoint genere avec pptxgenjs)",
+  "scripts": { "build": "node build_presentation.js" },
+  "dependencies": { "pptxgenjs": "4.0.1", "jszip": "3.10.1" }
+}

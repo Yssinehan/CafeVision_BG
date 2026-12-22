@@ -1,0 +1,177 @@
+{
+ "facts": {
+  "version": "demo-d07f295f5a",
+  "debut": "07/11/2026",
+  "fin": "18/12/2026",
+  "servies": "26 272",
+  "facturees": "24 979",
+  "ecart": "1 336",
+  "taux_ecart": "5,09",
+  "ca": "371 531",
+  "panier": "25,80",
+  "tickets": "14 403",
+  "anomalies": "145",
+  "pointe": 18,
+  "evenements": "27 386",
+  "tickets_bruts": "14 774",
+  "lignes_brutes": "24 254",
+  "q_recues": "70 782",
+  "q_rejetees": "250",
+  "q_doublons": "985",
+  "q_taux": "99,65",
+  "bronze": "68 753",
+  "silver": "68 303",
+  "gold": "75 152",
+  "quarantaine": "248",
+  "microlots": "6",
+  "microlot_med": "107",
+  "latence": "78",
+  "airflow_etapes": 18,
+  "airflow_min": "51",
+  "modele": "Random Forest",
+  "mae": "3,63",
+  "rmse": "4,75",
+  "r2": "0,515",
+  "base": "moyenne historique",
+  "base_mae": "3,72",
+  "base_rmse": "4,94",
+  "base_r2": "0,476",
+  "gain": "3,8",
+  "gbt_rmse": "4,71",
+  "test_debut": "13/12/2026",
+  "test_fin": "18/12/2026",
+  "test_lignes": "248",
+  "train_lignes": "1 428",
+  "t_unit_total": 40,
+  "t_unit_ok": 40,
+  "t_unit_ko": 0,
+  "t_integration_total": 22,
+  "t_integration_ok": 22,
+  "t_integration_ko": 0
+ },
+ "tables": {
+  "ml": "| Modèle (jeu de test) | MAE | RMSE | R² | RMSE validation |\n| --- | ---: | ---: | ---: | ---: |\n| Gradient Boosted Trees | 3,69 | 4,71 | 0,523 | 5,74 |\n| **Random Forest** (retenu) | 3,63 | 4,75 | 0,515 | 5,50 |\n| Référence : moyenne historique | 3,72 | 4,94 | 0,476 | 5,58 |\n| Référence : semaine précédente | 5,71 | 7,35 | -0,161 | 7,12 |",
+  "tests": "| Suite | Total | Réussis | Échoués | Ignorés | Durée |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| Unitaires | 40 | 40 | 0 | 0 | 45 min |\n| Intégration | 22 | 22 | 0 | 0 | 3 min |",
+  "qualite": "| Chemin | Lignes reçues | Acceptées | Rejetées | Doublons écartés |\n| --- | ---: | ---: | ---: | ---: |\n| batch | 66 414 | 66 167 | 247 | 341 |\n| stream | 4 368 | 4 365 | 3 | 644 |",
+  "volumes": "| Couche | Tables | Lignes | Taille (Mo) |\n| --- | ---: | ---: | ---: |\n| Bronze | 3 | 68 753 | 7,85 |\n| Gold | 25 | 75 152 | 4,44 |\n| Quarantaine | 1 | 248 | 0,08 |\n| Silver | 6 | 68 303 | 5,92 |",
+  "lambda": "| Fait | Origine | Lignes |\n| --- | --- | ---: |\n| Services | batch | 25 376 |\n| Services | both | 609 |\n| Services | stream | 287 |\n| Lignes de vente | batch | 22 914 |\n| Lignes de vente | both | 1 049 |\n| Lignes de vente | stream | 256 |",
+  "etapes": "| Étape | Statut | Durée (s) | Lignes |\n| --- | --- | ---: | ---: |\n| check | success | 0,1 |  |\n| generate | success | 0,7 | 92 715 |\n| sources | success | 0,1 |  |\n| load_pos | success | 0,3 | 645 |\n| bronze | success | 22,9 | 0 |\n| silver | success | 15,1 | 0 |\n| reconcile | success | 15,5 |  |\n| gold | success | 52,9 |  |\n| cube | success | 21,9 | 7 239 |\n| features | success | 8,2 | 3 096 |\n| predict | success | 28,6 | 998 |\n| publish | success | 18,4 | 25 |\n| metrics | success | 7,6 | 212 456 |\n| report | success | 0,1 |  |",
+  "airflow": "| Étape | Statut | Durée (s) | Lignes |\n| --- | --- | ---: | ---: |\n| check | réussie | 0 |  |\n| generate | réussie | 4 | 92 715 |\n| sources | réussie | 1 |  |\n| load_pos | réussie | 4 | 645 |\n| bronze | réussie | 186 | 66 414 |\n| quality | réussie | 643 | 66 414 |\n| silver | réussie | 538 | 66 167 |\n| stream_once | réussie | 337 |  |\n| reconcile | réussie | 90 |  |\n| gold | réussie | 257 |  |\n| cube | réussie | 179 | 7 239 |\n| features | réussie | 168 | 3 096 |\n| train | réussie | 271 |  |\n| evaluate | réussie | 83 |  |\n| predict | réussie | 139 | 998 |\n| publish | réussie | 61 | 25 |\n| metrics | réussie | 80 | 212 456 |\n| report | réussie | 0 |  |"
+ },
+ "raw": {
+  "ml": [
+   [
+    "Gradient Boosted Trees",
+    false,
+    3.694162700242489,
+    4.711407885439659,
+    0.5231861760116536,
+    5.7416021510620645
+   ],
+   [
+    "Random Forest",
+    true,
+    3.6318221416062437,
+    4.750420529522129,
+    0.5152570032040397,
+    5.497454736965442
+   ],
+   [
+    "Référence : moyenne historique",
+    false,
+    3.719055832212119,
+    4.940479323754271,
+    0.4756930659475722,
+    5.577735170376993
+   ],
+   [
+    "Référence : semaine précédente",
+    false,
+    5.709677419354839,
+    7.351760816074894,
+    -0.16099451388432784,
+    7.120560438082171
+   ]
+  ],
+  "villes": [
+   [
+    "Casablanca",
+    129411.4
+   ],
+   [
+    "Rabat",
+    122060.9
+   ],
+   [
+    "Marrakech",
+    116089.75
+   ]
+  ],
+  "heures": [
+   [
+    7,
+    6.609756097560975
+   ],
+   [
+    8,
+    13.738095238095237
+   ],
+   [
+    9,
+    18.706349206349206
+   ],
+   [
+    10,
+    14.468253968253968
+   ],
+   [
+    11,
+    15.023255813953488
+   ],
+   [
+    12,
+    13.087301587301587
+   ],
+   [
+    13,
+    13.484126984126984
+   ],
+   [
+    14,
+    10.753968253968255
+   ],
+   [
+    15,
+    10.096
+   ],
+   [
+    16,
+    13.669354838709678
+   ],
+   [
+    17,
+    17.888
+   ],
+   [
+    18,
+    19.11904761904762
+   ],
+   [
+    19,
+    17.023809523809526
+   ],
+   [
+    20,
+    11.5
+   ],
+   [
+    21,
+    8.452380952380953
+   ],
+   [
+    22,
+    5.209677419354839
+   ]
+  ]
+ }
+}

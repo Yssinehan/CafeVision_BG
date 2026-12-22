@@ -1,0 +1,23 @@
+{
+ "date": "22/12/2026",
+ "v_live_methode": "`run_streaming.ps1 -Gap -Seconds 120`, service `streaming` actif",
+ "v_live": "277 événements caméra et 173 ventes émis, micro-lots réussis jusqu'à Gold",
+ "s_live": "IMPLÉMENTÉ ET TESTÉ",
+ "v_integration": "22 tests d'intégration réussis sur 22",
+ "s_integration": "IMPLÉMENTÉ ET TESTÉ",
+ "v_demo_methode": "`python -m quality.demo_invalid_data`",
+ "v_demo": "6 lignes sur 8 rejetées avec leur motif, 1 doublon écarté",
+ "s_demo": "IMPLÉMENTÉ ET TESTÉ",
+ "s_airflow": "IMPLÉMENTÉ ET TESTÉ",
+ "v_dagq_methode": "Exécution réelle déclenchée le 22/12/2026",
+ "v_dagq": "Exécution réussie",
+ "s_dagq": "IMPLÉMENTÉ ET TESTÉ",
+ "v_secrets": "11 valeurs secrètes de `.env` recherchées dans tous les fichiers versionnés ou à versionner : aucune trouvée",
+ "s_secrets": "IMPLÉMENTÉ ET TESTÉ",
+ "v_ps": "14 scripts sans erreur de syntaxe ; `start_demo`, `run_streaming`, `check_environment` et `health_check` exécutés, les autres non rejoués dans leur version finale",
+ "s_ps": "IMPLÉMENTÉ À VÉRIFIER",
+ "s_unit": "IMPLÉMENTÉ ET TESTÉ",
+ "v_rapport": "16",
+ "p2": "Terminée",
+ "p8": "Terminée"
+}

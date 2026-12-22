@@ -1,0 +1,17 @@
+ Container cafevision-bigdata-airflow-run-396ebbd0e958 Creating 
+ Container cafevision-bigdata-airflow-run-396ebbd0e958 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: /tmp/pc
+rootdir: /app
+configfile: pytest.ini
+plugins: timeout-2.4.0, anyio-4.16.0
+timeout: 900.0s
+timeout method: signal
+timeout func_only: False
+collecting ... collected 1 item
+
+tests/integration/test_end_to_end.py::test_sale_reaches_gold_then_is_corrected PASSED [100%]
+
+---------- generated xml file: /app/reports/tests/integration-e2e.xml ----------
+======================== 1 passed in 175.52s (0:02:55) =========================
