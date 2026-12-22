@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 ENV = dict(re.findall(r"^([A-Z_]+)=(.*)$", (ROOT / ".env").read_text(encoding="utf-8"), flags=re.M))
 OUT = ROOT / "docs" / "images" / "captures"
-PAGES = {"vue_ensemble": "", "temps_reel": "temps_reel", "commercial": "commercial", "reconciliation": "reconciliation", "previsions": "previsions", "olap": "olap", "qualite": "qualite", "administration": "administration"}
+PAGES = {"vue_ensemble": "", "temps_reel": "temps_reel", "commercial": "analyse_commerciale", "reconciliation": "reconciliation", "previsions": "previsions", "olap": "olap", "qualite": "qualite", "administration": "administration"}
 
 
 def port(name, default):
@@ -36,6 +36,8 @@ def dashboard(page):
                 break
         else:
             raise SystemExit(f"{name} : page toujours en chargement, aucune capture conservee")
+        if page.get_by_text("Page not found").count():
+            raise SystemExit(f"{name} : adresse inconnue du dashboard, aucune capture conservee")
         if page.locator('[data-testid="stException"]').count():
             raise SystemExit(f"{name} : la page affiche une erreur, aucune capture conservee")
         page.screenshot(path=OUT / f"{name}.png")
