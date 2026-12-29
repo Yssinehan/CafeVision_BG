@@ -265,10 +265,10 @@ Les tests unitaires couvrent la génération, les schémas, la qualité, le déd
 
 ## Équipe
 
-| Membre | Périmètre proposé |
+| Membre | Partie |
 |---|---|
-| Alaa BOUALI | Ingestion, Kafka, Debezium, lakehouse, qualité |
-| Yahya CHEIKH LAHLOU | Airflow, MLflow, visualisation, monitoring, gouvernance |
-| Yassine HANNAOUI | Vision artificielle, Spark SQL, analytics, machine learning |
+| Alaa BOUALI | Ingestion et lakehouse : simulation, Kafka, Debezium, Bronze, Silver, streaming, qualité |
+| Yahya CHEIKH LAHLOU | Orchestration et restitution : Airflow, MLflow, dashboard, Grafana, gouvernance |
+| Yassine HANNAOUI | Analyse et machine learning : adaptateur caméra, Gold, entrepôt, cube OLAP, modèles |
 
-La répartition est une proposition. La [fiche de contribution](reports/fiche_contribution.docx) est à compléter par les trois membres.
+Détail des tâches : [fiche de contribution](reports/fiche_contribution.docx).
