@@ -17,11 +17,3 @@
 ## Travail en commun
 
 Choix de l'architecture, règles métier, tests, rapport, présentation et démonstration.
-
-## Signatures
-
-| Membre | Date | Signature |
-|---|---|---|
-| Alaa BOUALI | | |
-| Yahya CHEIKH LAHLOU | | |
-| Yassine HANNAOUI | | |
