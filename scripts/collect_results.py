@@ -1,4 +1,4 @@
-"""Releve les resultats reels (PostgreSQL Analytics, rapports Pytest) et les ecrit dans docs/RESULTATS.md et README.md.
+"""Releve les resultats reels (PostgreSQL Analytics, rapports Pytest) et les ecrit dans docs/resultats.md et README.md.
 
     .venv\\Scripts\\python scripts\\collect_results.py
 Rien n'est saisi a la main : une valeur absente est indiquee comme non mesuree.
@@ -64,7 +64,7 @@ def main():
     k = q("SELECT served_drinks, billed_drinks, gap_drinks, gap_rate_pct, revenue, avg_basket, tickets, anomalies, peak_hour FROM gold.gold_kpi_summary WHERE cafe_id='ALL'")[0]
     ml = q("SELECT model_name, is_champion, mae, rmse, r2, val_rmse, train_rows, test_rows, test_start, test_end FROM monitoring.ml_runs WHERE training_id=(SELECT training_id FROM monitoring.ml_runs ORDER BY trained_at DESC LIMIT 1) ORDER BY rmse")
     qual = q("SELECT source_type, sum(total_rows), sum(accepted), sum(rejected), sum(duplicates) FROM monitoring.quality_summary GROUP BY 1 ORDER BY 1")
-    vol = q("SELECT layer, count(*), sum(row_count), sum(size_bytes)/1048576.0 FROM monitoring.lake_volume WHERE measured_at=(SELECT max(measured_at) FROM monitoring.lake_volume) GROUP BY 1 ORDER BY 1")
+    vol = q("SELECT layer, count(*), sum(row_count), sum(size_bytes)/1048576.0 FROM monitoring.lake_volume WHERE measured_at=(SELECT max(measured_at) FROM monitoring.lake_volume) GROUP BY 1 ORDER BY array_position(ARRAY['bronze','silver','gold','quarantine'], layer)")
     origin = q("SELECT 'Services' AS t, lambda_origin, count(*) FROM dw.fact_services GROUP BY 2 UNION ALL SELECT 'Lignes de vente', lambda_origin, count(*) FROM dw.fact_sales GROUP BY 2 ORDER BY 1 DESC, 2")
     lat = q("SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_p95_s), sum(received) FROM monitoring.ingestion_metrics WHERE source_type='stream' AND latency_p95_s < 3600")[0]
     mb = q("SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_s), max(duration_s) FROM monitoring.pipeline_runs WHERE stage='stream_microbatch' AND status='success'")[0]
@@ -113,11 +113,11 @@ def main():
     raw["villes"] = [[a, float(b)] for a, b in q("SELECT city, sum(revenue) FROM cube.cube_sales WHERE time_level='total' AND geo_level='ville' AND product_level='total' GROUP BY 1 ORDER BY 2 DESC")]
     raw["heures"] = [[h, float(v)] for h, v in q("SELECT business_hour, avg(served_drinks) FROM gold.gold_transaction_reconciliation WHERE is_comparable GROUP BY 1 ORDER BY 1")]
     (ROOT / "docs" / "resultats.json").write_text(json.dumps({"facts": facts, "tables": tables, "raw": raw}, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
-    (ROOT / "docs" / "RESULTATS.md").write_text("# Résultats mesurés\n\n" + "\n\n".join(x for x in detail if x) + "\n", encoding="utf-8")
+    (ROOT / "docs" / "resultats.md").write_text("# Résultats mesurés\n\n" + "\n\n".join(x for x in detail if x) + "\n", encoding="utf-8")
     readme = ROOT / "README.md"
     if readme.exists():
         s = readme.read_text(encoding="utf-8")
-        s = re.sub(r"(<!-- resultats:debut -->\n).*?(\n<!-- resultats:fin -->)", lambda m: m[1] + summary + m[2], s, flags=re.S)
+        s = re.sub(r"(<!-- resultats:debut -->\n).*?\n?(<!-- resultats:fin -->)", lambda m: m[1] + summary + "\n" + m[2], s, flags=re.S)
         readme.write_text(s, encoding="utf-8")
     print(summary)
 

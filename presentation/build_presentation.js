@@ -8,7 +8,7 @@ const { applyTheme } = require("./apply_theme.js");
 const root = path.join(__dirname, "..");
 const { facts: F, raw } = JSON.parse(fs.readFileSync(path.join(root, "docs", "resultats.json"), "utf8"));
 const img = (p) => path.join(root, "docs", "images", p);
-const OUT = path.join(__dirname, "CafeVision_Presentation.pptx");
+const OUT = path.join(__dirname, "presentation.pptx");
 
 const THEME = {
   name: "CafeVision", headFontFace: "Cambria", bodyFontFace: "Calibri",
@@ -18,7 +18,7 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "CaféVision Big Data Analytics";
-pres.author = "Yassine HANNAOUI";
+pres.author = "Alaa BOUALI, Yahya CHEIKH LAHLOU, Yassine HANNAOUI";
 const C = pres.SchemeColor;
 const GRID = { color: "E5DCD4", size: 0.75 };
 
@@ -61,7 +61,7 @@ for (const t of ["Introduction", "Plateforme", "Analyse et IA", "Exploitation", 
 // 1. Garde
 {
   const s = slide("GARDE", "Introduction", "CaféVision Big Data Analytics", "Bonjour. Nous présentons CaféVision Big Data Analytics, une plateforme qui rapproche les boissons servies, vues par une caméra, et les boissons facturées, enregistrées par la caisse. Présenter les membres du trinôme.");
-  s.addText([{ text: "Comparer les boissons servies et facturées, et prévoir la demande", options: { breakLine: true } }, { text: " ", options: { fontSize: 10, breakLine: true } }, { text: "Yassine HANNAOUI · Alaa BOUALI · Yahya CHEIKH LAHLOU", options: { fontSize: 16, breakLine: true } }, { text: "EMSI · Intelligence Artificielle et Big Data · 5IADM G5 · 2026-2027", options: { fontSize: 16 } }], { placeholder: "body" });
+  s.addText([{ text: "Comparer les boissons servies et facturées, et prévoir la demande", options: { breakLine: true } }, { text: " ", options: { fontSize: 10, breakLine: true } }, { text: "Alaa BOUALI · Yahya CHEIKH LAHLOU · Yassine HANNAOUI", options: { fontSize: 16, breakLine: true } }, { text: "EMSI · Intelligence Artificielle et Big Data · 5IADM G5 · 2026-2027", options: { fontSize: 16 } }], { placeholder: "body" });
   const disc = (name, x, y, d, color) => s.addShape(pres.ShapeType.ellipse, { x, y, w: d, h: d, fill: { color }, line: { color, width: 0 }, objectName: name });
   disc("Soucoupe", 9.35, 2.1, 3.3, C.background2); // tasse vue de dessus, comme la camera la voit
   s.addShape(pres.ShapeType.roundRect, { x: 11.9, y: 3.57, w: 0.75, h: 0.36, rectRadius: 0.16, fill: { color: C.background1 }, line: { color: C.accent6, width: 1 }, objectName: "Anse" });
@@ -94,11 +94,13 @@ for (const t of ["Introduction", "Plateforme", "Analyse et IA", "Exploitation", 
 // 4. Architecture
 {
   const s = slide("TITRE SEUL", "Plateforme", "Architecture Lambda : deux chemins, un seul code", "Suivre le schéma de gauche à droite. Le batch traite l'historique, le streaming traite les nouveautés. Les deux utilisent les mêmes fonctions Silver et Gold : c'est notre réponse au principal défaut de Lambda, le double code.");
-  picture(s, "architecture.png", "Schéma d'architecture de la plateforme", 0.6, 1.45, 12.1, 5.35);
+  picture(s, "architecture.png", "Schéma d'architecture de la plateforme", 0.6, 1.4, 12.1, 4.65);
+  card(s, "Choix Lambda", 0.6, 6.15, 12.1, 0.68);
+  text(s, [{ text: "Pourquoi pas Kappa ? ", options: { bold: true } }, { text: "L'historique vient de fichiers et doit rester recalculable. Limite : deux chemins à exploiter." }], { x: 0.95, y: 6.15, w: 11.4, h: 0.68, fontSize: 16, valign: "middle" });
 }
 // 5. Sources
 {
-  const s = slide("TITRE SEUL", "Plateforme", "Trois sources, avec de vrais défauts à traiter", "Les données sont synthétiques et marquées comme telles. Le générateur introduit volontairement des défauts pour prouver que la plateforme les détecte. Les profils medium et bigdata existent mais n'ont pas été exécutés.");
+  const s = slide("TITRE SEUL", "Plateforme", "Trois sources, avec des défauts à traiter", "Les données sont synthétiques et marquées comme telles. Le générateur introduit volontairement des défauts pour prouver que la plateforme les détecte. Les profils medium et bigdata existent mais n'ont pas été exécutés.");
   const rows = [["Source", "Format", "Volume de la démonstration"], ["Caméra CaféVision", "JSON ou export CSV", `${F.evenements} événements`], ["Caisse", "Tables PostgreSQL", `${F.tickets_bruts} tickets`], ["Historique", "Fichiers Parquet", `${F.lignes_brutes} lignes de ticket`]];
   s.addTable(rows.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, color: i === 0 ? C.background1 : C.text1, fill: { color: i === 0 ? C.text2 : C.background1 } } }))), { x: 0.6, y: 1.65, w: 7.3, colW: [2.4, 2.4, 2.5], rowH: 0.62, fontSize: 16, valign: "middle", border: { type: "solid", pt: 0.75, color: "E5DCD4" }, objectName: "Sources" });
   text(s, `Période simulée : ${F.debut} au ${F.fin}`, { x: 0.6, y: 4.4, w: 7.3, h: 0.4, fontSize: 16 });
@@ -120,7 +122,7 @@ for (const t of ["Introduction", "Plateforme", "Analyse et IA", "Exploitation", 
   const st = [["Bronze", "Donnée brute et origine", F.bronze, "Ajout seul : chaque ligne garde sa position dans Kafka", "A9653A"], ["Silver", "Donnée fiable", F.silver, "Contrôle, typage et MERGE : un doublon compte une seule fois", "5F6B73"], ["Gold", "Réponse métier", F.gold, "Faits, dimensions, cube et prévisions", "8F6A00"]];
   st.forEach(([a, b, v, d], i) => { const x = 0.6 + i * 4.15; card(s, `Couche ${a}`, x, 1.65, 3.8, 3.45); dot(s, String(i + 1), x + 0.35, 1.95); text(s, a, { x: x + 1.15, y: 1.95, w: 2.4, h: 0.6, fontSize: 26, bold: true, fontFace: "+mj-lt", valign: "middle", color: C.text2 }); text(s, v, { x: x + 0.35, y: 2.75, w: 3.2, h: 0.75, fontSize: 38, bold: true, color: C.accent1, valign: "middle" }); text(s, `lignes · ${b.toLowerCase()}`, { x: x + 0.35, y: 3.5, w: 3.2, h: 0.35, fontSize: 14 }); text(s, d, { x: x + 0.35, y: 3.95, w: 3.15, h: 1.0, fontSize: 16 }); });
   card(s, "Qualité", 0.6, 5.4, 12.1, 1.2, C.text2);
-  text(s, [{ text: `${F.q_taux} % de lignes conformes. `, options: { bold: true } }, { text: `${F.q_recues} lignes contrôlées par Great Expectations, ${F.q_rejetees} mises en quarantaine avec leur motif, ${F.q_doublons} doublons écartés.` }], { x: 0.95, y: 5.4, w: 11.4, h: 1.2, fontSize: 18, valign: "middle", color: C.background1 });
+  text(s, [{ text: `${F.q_taux} % de lignes conformes. `, options: { bold: true } }, { text: `${F.q_recues} lignes contrôlées par Great Expectations, streaming compris : ${F.q_rejetees} mises en quarantaine avec leur motif, ${F.q_doublons} doublons écartés.` }], { x: 0.95, y: 5.4, w: 11.4, h: 1.2, fontSize: 18, valign: "middle", color: C.background1 });
 }
 // 8. Cube
 {
@@ -146,14 +148,17 @@ for (const t of ["Introduction", "Plateforme", "Analyse et IA", "Exploitation", 
   text(s, `−${F.gain} %`, { x: 8.5, y: 1.6, w: 4.2, h: 1.1, fontSize: 60, bold: true, color: C.accent1, fontFace: "+mj-lt", valign: "middle" });
   text(s, "de RMSE face à la meilleure référence", { x: 8.5, y: 2.75, w: 4.2, h: 0.4, fontSize: 18 });
   [["Modèle retenu", F.modele], ["MAE", `${F.mae} boissons par heure`], ["RMSE", F.rmse], ["R²", F.r2], ["Jeu de test", `${F.test_lignes} heures`]].forEach(([a, b], i) => { const y = 3.5 + i * 0.5; text(s, a, { x: 8.5, y, w: 1.6, h: 0.4, fontSize: 16, bold: true }); text(s, b, { x: 10.15, y, w: 2.6, h: 0.4, fontSize: 16 }); });
-  text(s, "Scores obtenus sur des données synthétiques", { x: 8.5, y: 6.25, w: 4.2, h: 0.35, fontSize: 14, italic: true });
+  const val = (nom) => raw.ml.find((m) => m[0] === nom)[5].toFixed(2).replace(".", ",");
+  text(s, `Modèle choisi sur la validation, pas sur le test : RMSE ${val("Random Forest")} contre ${val("Gradient Boosted Trees")} pour GBT. Données synthétiques.`, { x: 8.5, y: 6.02, w: 4.2, h: 0.75, fontSize: 13, italic: true });
 }
 // 11. Dashboard
 {
   const s = slide("TITRE SEUL", "Exploitation", "Un tableau de bord pour agir, page par page", "Basculer ici vers la démonstration en direct si le temps le permet. Aucune valeur n'est écrite dans le code : tout vient de PostgreSQL avec un compte en lecture seule.");
-  picture(s, "captures/vue_ensemble.png", "Capture réelle de la page Vue d'ensemble", 0.6, 1.5, 8.2, 5.2);
+  picture(s, "captures/vue_ensemble.png", "Capture réelle de la page Vue d'ensemble", 0.6, 1.5, 8.2, 5.0);
+  text(s, "Capture : 14 derniers jours", { x: 0.6, y: 6.55, w: 8.2, h: 0.3, fontSize: 12, align: "center", italic: true });
+  text(s, "Sur toute la période", { x: 9.2, y: 1.5, w: 3.5, h: 0.4, fontSize: 18, bold: true, color: C.text2 });
   const f = [[F.servies, "boissons servies"], [F.facturees, "boissons facturées"], [`${F.taux_ecart} %`, "taux d'écart, heures comparables"], [F.anomalies, "anomalies à vérifier"]];
-  f.forEach(([v, l], i) => { const y = 1.55 + i * 1.28; text(s, v, { x: 9.2, y, w: 3.5, h: 0.7, fontSize: 36, bold: true, color: i > 1 ? C.accent4 : C.accent1, fontFace: "+mj-lt", valign: "middle" }); text(s, l, { x: 9.2, y: y + 0.7, w: 3.5, h: 0.35, fontSize: 16 }); });
+  f.forEach(([v, l], i) => { const y = 2.0 + i * 1.18; text(s, v, { x: 9.2, y, w: 3.5, h: 0.7, fontSize: 36, bold: true, color: i > 1 ? C.accent4 : C.accent1, fontFace: "+mj-lt", valign: "middle" }); text(s, l, { x: 9.2, y: y + 0.7, w: 3.5, h: 0.35, fontSize: 16 }); });
 }
 // 12. MLOps
 {

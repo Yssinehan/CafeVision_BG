@@ -18,9 +18,10 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 ESP, CAR, MUT = RGBColor(0x3E, 0x27, 0x23), RGBColor(0x9C, 0x5F, 0x2F), RGBColor(0x6B, 0x5E, 0x57)
-DOCS = [("docs/livrables/fiche_proposition.md", "reports/Fiche_de_proposition", "Fiche de proposition", 10.5),
-        ("docs/livrables/fiche_contribution.md", "reports/Fiche_de_contribution", "Fiche de contribution", 11),
-        ("docs/livrables/rapport_technique.md", "reports/Rapport_technique", "Rapport technique", 11)]
+DOCS = [("docs/sources/fiche_proposition.md", "reports/fiche_proposition", "Fiche de proposition", 10.5),
+        ("docs/sources/fiche_contribution.md", "reports/fiche_contribution", "Fiche de contribution", 11),
+        ("docs/sources/rapport.md", "reports/rapport", "Rapport technique", 11),
+        ("docs/demo.md", "reports/demo", "Démonstration", 10.5)]
 INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|(?<![\w*])\*[^*\s][^*]*\*(?![\w*]))")
 
 
@@ -93,6 +94,7 @@ def table(doc, rows: list[list[str]], aligns: list[str], size: float) -> None:
             p = c.paragraphs[0]
             p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.keep_with_next = k < 2  # l'en-tete ne reste jamais seul en bas de page
             if aligns[i] == "right":
                 p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
             inline(p, value, size - 1.5, bold=header)
@@ -129,7 +131,7 @@ def setup(title: str, size: float) -> Document:
     field(r2, "PAGE", "1")
     for x in (r, r2):
         x.font.size, x.font.color.rgb = Pt(9), MUT
-    doc.core_properties.title, doc.core_properties.author, doc.core_properties.language = f"CaféVision Big Data Analytics : {title}", "Yassine HANNAOUI", "fr-FR"
+    doc.core_properties.title, doc.core_properties.author, doc.core_properties.language = f"CaféVision Big Data Analytics : {title}", "Alaa BOUALI, Yahya CHEIKH LAHLOU, Yassine HANNAOUI", "fr-FR"
     lang = OxmlElement("w:lang")
     lang.set(qn("w:val"), "fr-FR")
     st["Normal"].element.get_or_add_rPr().append(lang)
@@ -191,10 +193,13 @@ def convert(src: Path, out: Path, title: str, size: float) -> None:
             level = len(m[1])
             if level == 1 and not any(p.style.name == "Title" for p in doc.paragraphs):
                 doc.add_paragraph(m[2], style="Title")
+            elif "<!-- toc" in "".join(lines[i + 1:i + 3]):  # paragraphe simple : le sommaire ne se cite pas lui-meme
+                p = doc.add_paragraph()
+                p.paragraph_format.space_before = Pt(18)
+                run = p.add_run(m[2])
+                run.font.name, run.font.size, run.bold, run.font.color.rgb = "Cambria", Pt(18), True, ESP
             else:
-                h = doc.add_heading(m[2], max(1, level - 1))
-                if "toc" in "".join(lines[i + 1:i + 3]):  # le sommaire ne se cite pas lui-meme
-                    h._p.get_or_add_pPr().append(h._p.makeelement(qn("w:outlineLvl"), {qn("w:val"): "9"}))
+                doc.add_heading(m[2], max(1, level - 1))
             i += 1
         elif m := re.match(r"!\[(.*?)\]\((.+?)\)(?:<!--(\d+(?:\.\d+)?)-->)?", ln):
             img = (src.parent / m[2]).resolve()
@@ -231,7 +236,9 @@ def convert(src: Path, out: Path, title: str, size: float) -> None:
             while i < len(lines) and lines[i].strip() and not re.match(r"(#|\||```|<!--|!\[|>|\s*[-*] |\s*\d+\. )", lines[i]):
                 buf.append(lines[i].strip())
                 i += 1
-            inline(doc.add_paragraph(), " ".join(buf))
+            p = doc.add_paragraph()
+            p.paragraph_format.keep_with_next = buf[-1].endswith(":")  # une phrase d'annonce reste avec sa liste
+            inline(p, " ".join(buf))
     _restart_numbering(doc)
     out.parent.mkdir(exist_ok=True)
     doc.save(out)

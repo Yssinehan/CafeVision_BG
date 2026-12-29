@@ -13,8 +13,8 @@
 | Membre | Périmètre proposé | Dossiers concernés | Réalisé (à remplir) |
 |---|---|---|---|
 | **Alaa BOUALI** | Ingestion, Kafka, Debezium, lakehouse, qualité | `ingestion/`, `database/`, `processing/bronze`, `processing/silver`, `processing/streaming`, `quality/` | |
-| **Yassine HANNAOUI** | Vision artificielle et adaptateur CaféVision, Spark SQL, analytics, machine learning | `ingestion/cafevision_adapter.py`, `processing/gold`, `warehouse/`, `machine_learning/` | |
 | **Yahya CHEIKH LAHLOU** | Airflow, MLflow, visualisation, monitoring, gouvernance | `orchestration/`, `dashboard/`, `monitoring/`, `governance/` | |
+| **Yassine HANNAOUI** | Vision artificielle et adaptateur CaféVision, Spark SQL, analytics, machine learning | `ingestion/cafevision_adapter.py`, `processing/gold`, `warehouse/`, `machine_learning/` | |
 
 ## Travaux communs proposés
 
@@ -25,5 +25,5 @@ Choix de l'architecture, règles métier, tests, rapport, présentation et rép�
 | Membre | Date | Signature |
 |---|---|---|
 | Alaa BOUALI | | |
-| Yassine HANNAOUI | | |
 | Yahya CHEIKH LAHLOU | | |
+| Yassine HANNAOUI | | |

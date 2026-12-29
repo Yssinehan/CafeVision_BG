@@ -6,9 +6,9 @@ Réconciliation des boissons servies et facturées, et prévision de la demande
 Filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5
 Module Processus Décisionnel Big Data
 Année universitaire 2026-2027
-**Yassine HANNAOUI**, auteur principal
 **Alaa BOUALI**
 **Yahya CHEIKH LAHLOU**
+**Yassine HANNAOUI**
 <!-- /cover -->
 
 > Toutes les données utilisées sont synthétiques. Les résultats de ce rapport ont été relevés automatiquement sur la plateforme (fichier docs/resultats.json), sur le dataset {{version}}.
@@ -82,9 +82,22 @@ L'architecture Lambda fait coexister deux chemins : un chemin batch, qui traite 
 
 ![Architecture de la plateforme](../images/architecture.png)
 
-Ce choix est justifié par la nature des données. L'historique vient de fichiers et doit pouvoir être recalculé si une règle change. Les ventes du jour doivent apparaître en quelques dizaines de secondes. Une architecture Kappa, entièrement en flux, aurait obligé à conserver tout l'historique dans Kafka.
+Ce choix est justifié par la nature des données. L'historique vient de fichiers et doit pouvoir être recalculé si une règle change. Les ventes du jour doivent apparaître en quelques minutes, sans attendre le traitement de la nuit. Une architecture Kappa, entièrement en flux, aurait obligé à conserver tout l'historique dans Kafka.
 
 Le reproche habituel fait à Lambda est le **double code** : deux implémentations qui divergent avec le temps. Ici, les deux chemins appellent les mêmes fonctions Silver et Gold. Seule l'entrée dans Bronze diffère.
+
+### Choix techniques
+
+| Besoin | Outil retenu | Pourquoi | Alternative écartée |
+|---|---|---|---|
+| Transporter les événements | Kafka | Messages conservés et relisibles après une panne | RabbitMQ : message supprimé après lecture |
+| Capturer la caisse | Debezium | Voit aussi les modifications et les suppressions | Requête périodique : suppressions manquées |
+| Traiter batch et flux | Spark | Un seul langage pour les deux chemins, SQL et ML inclus | Flink : plus rapide en flux, mais un second outil pour le reste |
+| Stocker le lakehouse | Delta Lake | Transactions et `MERGE` | Parquet seul : ni mise à jour ni transaction |
+| Contrôler la qualité | Great Expectations | Règles lisibles et rapports HTML | Contrôles écrits à la main, difficiles à suivre |
+| Orchestrer | Airflow | Dépendances, reprises et historique des exécutions | Cron : aucune reprise par étape |
+| Suivre les modèles | MLflow | Compare les entraînements et garde les modèles | Tableur : pas de lien avec le modèle |
+| Restituer | Streamlit | Écrit en Python, sans licence | Power BI : licence et poste Windows |
 
 ### Avantages, limites et risques
 
@@ -147,6 +160,8 @@ Le lakehouse repose sur Delta Lake, qui ajoute aux fichiers Parquet des transact
 Volumes mesurés :
 
 {{table:volumes}}
+
+Ces volumes ont été mesurés à la fin de l'exécution Airflow. Le streaming a ensuite reçu 2 029 messages de plus, dont 2 rejetés, ce qui explique les totaux un peu plus élevés de la section suivante.
 
 ### Idempotence
 
@@ -281,7 +296,7 @@ L'exécution complète de référence a réussi {{airflow_etapes}} étapes, pour
 
 L'expérience `CafeVision_Demand_Forecasting` enregistre pour chaque modèle les hyperparamètres, les métriques de validation et de test, la durée, la version des données, l'importance des variables et le modèle lui-même. Les références simples y figurent aussi, pour que la comparaison reste visible.
 
-![Exécutions comparées dans MLflow](../images/captures/mlflow.png)
+![Exécutions comparées dans MLflow](../images/captures/mlflow.png)<!--12-->
 
 Les métadonnées sont dans PostgreSQL et les modèles dans un volume Docker : ils survivent à l'arrêt des conteneurs.
 
@@ -289,7 +304,7 @@ Les métadonnées sont dans PostgreSQL et les modèles dans un volume Docker : i
 
 Le dashboard Streamlit comporte huit pages : vue d'ensemble, suivi en temps réel, analyse commerciale, réconciliation, prévisions, exploration OLAP, qualité et administration.
 
-![Page Vue d'ensemble](../images/captures/vue_ensemble.png)<!--13.5-->
+![Page Vue d'ensemble](../images/captures/vue_ensemble.png)<!--12.5-->
 
 Règles suivies :
 
@@ -372,6 +387,8 @@ Les tests unitaires s'exécutent sans service, sur un lakehouse temporaire. Les 
 | Panier moyen | {{panier}} MAD |
 | Anomalies à vérifier | {{anomalies}} |
 
+Le taux d'écart porte sur les heures où la caméra fonctionnait, soit {{ecart}} boissons d'écart. La simple différence entre les deux totaux donne 1 293, car elle inclut aussi les heures de panne de caméra.
+
 ### Erreurs trouvées grâce aux tests et aux exécutions réelles
 
 | Problème | Correction |
@@ -384,7 +401,7 @@ Les tests unitaires s'exécutent sans service, sur un lakehouse temporaire. Les 
 
 ### Performances
 
-Le streaming a traité {{microlots}} micro-lots, d'une durée médiane de {{microlot_med}} secondes. Sur ce portable, le temps est dominé par les validations Delta et la planification de Spark, pas par le volume. Trois optimisations ont été apportées : lecture groupée des partitions, écritures parallèles de tables distinctes, et réglages Spark adaptés aux petits lots.
+Le streaming a traité {{microlots}} micro-lots, d'une durée médiane de {{microlot_med}} secondes. Sur ce portable, le temps est dominé par les validations Delta et la planification de Spark, pas par le volume. Pendant la démonstration filmée, un écart provoqué est apparu dans le dashboard en un peu moins de 5 minutes. Trois optimisations ont été apportées : lecture groupée des partitions, écritures parallèles de tables distinctes, et réglages Spark adaptés aux petits lots.
 
 ## 19. Limites et perspectives
 

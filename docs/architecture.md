@@ -42,7 +42,7 @@ flowchart LR
 | | Batch | Streaming |
 |---|---|---|
 | Source | Fichiers Parquet de l'historique | Topics Kafka : caméra, tickets, lignes de ticket |
-| Moteur | Spark batch | Spark Structured Streaming, `foreachBatch` toutes les 20 s |
+| Moteur | Spark batch | Spark Structured Streaming, `foreachBatch`, déclenché au plus toutes les 20 s |
 | Rôle | Historique complet, recalculable à tout moment | Faible latence, corrections et suppressions au fil de l'eau |
 | Reprise | Registre des lots déjà intégrés (`silver._ledger`) | Checkpoint Spark et écriture Delta transactionnelle |
 | Marqueur | `lambda_path = batch` | `lambda_path = stream` |
@@ -84,7 +84,7 @@ Le batch et le streaming s'exécutent dans deux conteneurs et écrivent dans le 
 
 ## Avantages, limites et risques
 
-**Avantages** : historique recalculable, corrections visibles en quelques dizaines de secondes, traçabilité de Bronze à Gold, code partagé entre les deux chemins.
+**Avantages** : historique recalculable, corrections visibles en quelques minutes, traçabilité de Bronze à Gold, code partagé entre les deux chemins.
 
 **Limites**
 - Une seule machine : un seul broker Kafka, Spark en mode local, aucune tolérance à la perte du poste.

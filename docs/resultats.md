@@ -38,9 +38,9 @@ Le jeu de test couvre 248 heures, du 2026-12-13 au 2026-12-18. L'entraînement f
 | Couche | Tables | Lignes | Taille (Mo) |
 | --- | ---: | ---: | ---: |
 | Bronze | 3 | 68 753 | 7,85 |
+| Silver | 6 | 68 303 | 5,92 |
 | Gold | 25 | 75 152 | 4,44 |
 | Quarantaine | 1 | 248 | 0,08 |
-| Silver | 6 | 68 303 | 5,92 |
 
 ## Réconciliation Lambda
 

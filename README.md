@@ -2,7 +2,7 @@
 
 Plateforme qui compare les boissons **servies**, observées par caméra, aux boissons **facturées** en caisse, pour une chaîne de cafés. Elle repère les écarts à vérifier, analyse l'activité et prévoit la demande de la prochaine heure.
 
-Projet académique EMSI, filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5, module *Processus Décisionnel Big Data*, 2026-2027. Équipe : Yassine HANNAOUI (auteur principal), Alaa BOUALI et Yahya CHEIKH LAHLOU.
+Projet académique EMSI, filière Intelligence Artificielle et Big Data, 5e année, groupe 5IADM G5, module *Processus Décisionnel Big Data*, 2026-2027. Équipe : Alaa BOUALI, Yahya CHEIKH LAHLOU et Yassine HANNAOUI.
 
 > **Données simulées.** Les cafés, les ventes et les événements caméra fournis ici sont synthétiques. Aucune image ni donnée personnelle n'est présente. Un écart est un point à vérifier, jamais une preuve de fraude.
 
@@ -100,8 +100,8 @@ Cinq tables de faits (services, ventes, rapprochement, anomalies, prévisions) p
 ## Démarrage rapide
 
 ```powershell
-git clone <adresse-du-depot>
-cd CafeVision_Big_Data_Analytics
+git clone https://github.com/Yssinehan/CafeVision_BG.git
+cd CafeVision_BG
 .\scripts\setup.ps1          # crée .env (mots de passe aléatoires, ports libres) et construit les images
 .\scripts\start_demo.ps1     # données, pipeline complet, modèle, dashboard, streaming
 ```
@@ -191,9 +191,32 @@ Détails, variables et limites : [model.md](model.md).
 ## Résultats
 
 <!-- resultats:debut -->
+Relevé automatique du 22/12/2026 à 11:41 UTC, dataset synthétique `demo-d07f295f5a`, du 2026-11-07 au 2026-12-18 ; ventes simulées en direct comprises jusqu'au 2026-12-22.
+
+| Indicateur | Valeur |
+| --- | ---: |
+| Boissons servies (caméra) | 26 272 |
+| Boissons facturées (caisse) | 24 979 |
+| Écart sur les heures comparables | 1 336 boissons, 5,09 % |
+| Chiffre d'affaires net | 371 531,05 MAD |
+| Panier moyen | 25,80 MAD sur 14 403 tickets |
+| Anomalies à vérifier | 145 |
+| Heure de pointe | 18 h |
+
+| Modèle (jeu de test) | MAE | RMSE | R² | RMSE validation |
+| --- | ---: | ---: | ---: | ---: |
+| Gradient Boosted Trees | 3,69 | 4,71 | 0,523 | 5,74 |
+| **Random Forest** (retenu) | 3,63 | 4,75 | 0,515 | 5,50 |
+| Référence : moyenne historique | 3,72 | 4,94 | 0,476 | 5,58 |
+| Référence : semaine précédente | 5,71 | 7,35 | -0,161 | 7,12 |
+
+| Tests | Total | Réussis | Échoués | Ignorés | Durée |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unitaires | 40 | 40 | 0 | 0 | 45 min |
+| Intégration | 22 | 22 | 0 | 0 | 3 min |
 <!-- resultats:fin -->
 
-Détail complet : [docs/RESULTATS.md](docs/RESULTATS.md). Ces scores portent sur des données simulées : ils valident la chaîne, pas la performance dans un vrai café.
+Détail complet : [docs/resultats.md](docs/resultats.md). Ces scores portent sur des données simulées : ils valident la chaîne, pas la performance dans un vrai café.
 
 ## Interfaces
 
@@ -207,7 +230,7 @@ Détail complet : [docs/RESULTATS.md](docs/RESULTATS.md). Ces scores portent sur
 
 Les ports réels sont dans `.env`. Les identifiants d'Airflow et de Grafana aussi (`AIRFLOW_ADMIN_*`, `GRAFANA_ADMIN_*`).
 
-Captures réelles de la plateforme : [docs/images/captures/](docs/images/captures/). Déroulé de présentation : [DEMO_GUIDE.md](DEMO_GUIDE.md).
+Captures réelles de la plateforme : [docs/images/captures/](docs/images/captures/). Déroulé de présentation : [docs/demo.md](docs/demo.md).
 
 ## Tests
 
@@ -216,7 +239,7 @@ Captures réelles de la plateforme : [docs/images/captures/](docs/images/capture
 .\scripts\run_tests.ps1 -Suite integration   # services réels
 ```
 
-Les tests unitaires couvrent la génération, les schémas, la qualité, le dédoublonnage, les retards, les KPI, le cube, l'absence de fuite temporelle et l'entraînement. Les tests d'intégration insèrent une vente dans PostgreSQL et la suivent jusqu'à Gold, puis l'annulent et la suppriment. Sorties conservées dans `reports/tests/`. Suivi par exigence : [REQUIREMENTS_CHECKLIST.md](REQUIREMENTS_CHECKLIST.md).
+Les tests unitaires couvrent la génération, les schémas, la qualité, le dédoublonnage, les retards, les KPI, le cube, l'absence de fuite temporelle et l'entraînement. Les tests d'intégration insèrent une vente dans PostgreSQL et la suivent jusqu'à Gold, puis l'annulent et la suppriment. Sorties conservées dans `reports/tests/`.
 
 ## Gouvernance
 
@@ -224,7 +247,7 @@ Les tests unitaires couvrent la génération, les schémas, la qualité, le déd
 
 ## Limites et perspectives
 
-**Limites** : données simulées ; une seule machine, sans tolérance aux pannes ; historique de 42 jours, trop court pour la saisonnalité annuelle ; Kafka sans chiffrement ; latence dépendante de la puissance du poste.
+**Limites** : données simulées ; une seule machine, sans tolérance aux pannes ; historique de 42 jours, trop court pour la saisonnalité annuelle ; Kafka sans chiffrement ; latence dépendante de la puissance du poste ; scripts Bash et Makefile non testés sous Linux.
 
 **Perspectives** : connecter un vrai café pilote après accord écrit ; exécuter les profils volumineux sur un cluster ; stockage objet ; identification du produit par la caméra ; alertes envoyées au gérant ; prévision à plusieurs heures.
 
@@ -245,7 +268,7 @@ Les tests unitaires couvrent la génération, les schémas, la qualité, le déd
 | Membre | Périmètre proposé |
 |---|---|
 | Alaa BOUALI | Ingestion, Kafka, Debezium, lakehouse, qualité |
-| Yassine HANNAOUI | Vision artificielle, Spark SQL, analytics, machine learning |
 | Yahya CHEIKH LAHLOU | Airflow, MLflow, visualisation, monitoring, gouvernance |
+| Yassine HANNAOUI | Vision artificielle, Spark SQL, analytics, machine learning |
 
-La répartition est une proposition. La [fiche de contribution](docs/livrables/fiche_contribution.md) est à compléter par les trois membres.
+La répartition est une proposition. La [fiche de contribution](reports/fiche_contribution.docx) est à compléter par les trois membres.

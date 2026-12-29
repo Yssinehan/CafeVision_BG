@@ -54,7 +54,7 @@ def architecture():
           box(290, 466, 210, 96, "Producteur Python", ["adaptateur et contrôle", "du schéma d'événement"]),
           box(540, 306, 180, 256, "Kafka (KRaft)", ["camera.events", "pos.transactions", "pos.transaction_items", "services", "anomalies", "dead-letter"], fill=ESP, ink="#FFFFFF", stroke=ESP),
           box(760, 144, 200, 78, "Spark batch", ["PySpark, Spark SQL"], fill=CAR, ink="#FFFFFF", stroke=CAR),
-          box(760, 376, 200, 116, "Structured Streaming", ["micro-lots de 20 s", "checkpoint", "foreachBatch"], fill=CAR, ink="#FFFFFF", stroke=CAR, size=16)]
+          box(760, 376, 200, 116, "Structured Streaming", ["micro-lots", "checkpoint", "foreachBatch"], fill=CAR, ink="#FFFFFF", stroke=CAR, size=16)]
     b.append(f"<rect x='1000' y='108' width='336' height='484' rx='10' fill='none' stroke='{CAR}' stroke-width='2'/>")
     b += [box(1020, 134, 296, 82, "Bronze", ["données brutes, ajout seul, métadonnées"]),
           box(1020, 300, 296, 100, "Silver", ["valide, typé, dédupliqué, UTC et heure locale", "une version par chemin Lambda"]),
