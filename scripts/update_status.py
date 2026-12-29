@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = {".py", ".sql", ".sh", ".ps1", ".yml", ".yaml", ".json", ".css", ".md", ".Dockerfile", ".toml", ".ini"}
-SKIP = {".git", "runtime", ".venv", "__pycache__", "raw", ".pytest_cache", ".ruff_cache", "node_modules"}
+SKIP = {".git", ".github", "runtime", ".venv", "__pycache__", "raw", ".pytest_cache", ".ruff_cache", "node_modules"}
 A, B = "<!-- inventaire:debut -->", "<!-- inventaire:fin -->"
 
 

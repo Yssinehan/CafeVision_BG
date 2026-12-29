@@ -345,14 +345,54 @@ Grafana lit le schéma `monitoring`, alimenté par les traitements eux-mêmes. L
 
 Trois alertes sont évaluées chaque minute : étape en erreur, taux de rejet supérieur à 5 %, données non actualisées depuis 24 heures. Pendant le développement, la première s'est déclenchée sur une erreur réelle de l'étape de métriques, corrigée ensuite.
 
-## 17. Gouvernance et sécurité
+## 17. Gouvernance, sécurité et RGPD
+
+### Gouvernance et sécurité
 
 - **Catalogue et dictionnaire** : chaque colonne est décrite. Le dictionnaire est généré à partir des schémas réels, il ne peut donc pas être en retard sur le code.
 - **Lignage** : chaque ligne Silver permet de retrouver le message d'origine et sa position dans Kafka.
 - **Accès** : sept comptes PostgreSQL distincts, limités à leur usage. Un test vérifie que le compte du dashboard ne peut ni écrire ni supprimer.
 - **Secrets** : générés aléatoirement à l'installation, stockés dans un fichier exclu de Git.
 - **Réseau** : tous les ports sont limités à la machine locale.
-- **Données personnelles** : aucune image n'entre dans la plateforme. Les points à vérifier avant un usage réel (loi 09-08, CNDP, information des salariés) sont listés dans `governance/rgpd.md`. Ce prototype ne prétend à aucune certification.
+
+### Données personnelles : ce que la plateforme traite
+
+Le RGPD s'applique à toute information qui se rapporte à une personne identifiée ou identifiable. Nous avons donc examiné chaque donnée stockée, et pas seulement les images.
+
+| Donnée | Donnée personnelle ? | Traitement dans le projet |
+|---|---|---|
+| Images et vidéos du comptoir | Oui, si une personne est reconnaissable | Jamais reçues : elles restent dans CaféVision |
+| Événement de service (objet, heure, caméra, confiance) | Pas directement | Conservé dans Bronze, Silver et Gold |
+| Identifiant de suivi `track_id` | Non : il désigne un contenant pendant une session | Aucun lien avec une personne |
+| Ticket de caisse | Non : la base ne contient ni client ni employé | Montant, statut, produits |
+| Moyen de paiement | Non : espèces, carte ou mobile | Aucun numéro de carte |
+
+Un risque indirect demeure. Dans un petit café où une seule personne travaille à une heure donnée, un écart horaire croisé avec le planning pourrait la désigner. C'est pourquoi les indicateurs sont produits par café et par heure, jamais par employé, et le planning n'est pas intégré.
+
+### Application des principes du RGPD
+
+| Principe | Mesure appliquée | Reste à faire en production |
+|---|---|---|
+| Finalité (art. 5) | Mesurer l'activité et repérer des écarts à vérifier | Écrire la finalité avec le gérant et interdire tout usage disciplinaire |
+| Minimisation (art. 5) | Seul l'événement de comptage est transmis | Cadrer la caméra sur le comptoir |
+| Exactitude (art. 5) | Contrôles Great Expectations, quarantaine, corrections de caisse reprises | Mesurer l'erreur de détection dans un vrai café |
+| Conservation limitée (art. 5) | Purge des données : Bronze 400 jours, quarantaine 90 jours, supervision 180 jours | Planifier la purge et l'étendre à Silver et Gold |
+| Décision automatisée (art. 22) | Aucune : un écart est toujours examiné par une personne | Former les gérants à lire les écarts |
+| Protection dès la conception (art. 25) | Ni image, ni nom, ni employé dans le modèle de données | Refaire cet examen à chaque nouvelle source |
+| Sécurité (art. 32) | Comptes séparés, lecture seule pour le dashboard, ports locaux, secrets hors de Git | Chiffrement, authentification de Kafka, MLflow et du dashboard, sauvegardes |
+
+### Obligations avant un usage réel
+
+Le projet se situe au Maroc : la **loi n° 09-08** s'applique en premier, sous le contrôle de la **CNDP**. Le RGPD s'y ajoute si l'exploitant est établi dans l'Union européenne ou s'il cible ou suit des personnes qui s'y trouvent.
+
+1. Effectuer les formalités auprès de la CNDP avant d'installer la caméra. La délibération n° 350-2013 encadre la vidéosurveillance dans les lieux de travail ; la durée de conservation des images doit être vérifiée dans ce texte.
+2. Informer les clients par une affiche et les salariés par écrit : finalité, responsable, durée, droits.
+3. Prévoir un contact pour les demandes d'accès, de rectification et d'opposition.
+4. Tenir un registre des traitements (art. 30). Une première version figure dans `governance/rgpd.md`.
+5. Réaliser une analyse d'impact (art. 35) si le système est étendu à de nombreux cafés, car il filme un lieu ouvert au public.
+6. Prévoir la notification d'une violation de données sous 72 heures lorsque le RGPD s'applique (art. 33).
+
+Le prototype n'utilise que des données synthétiques. Il applique ces principes dès la conception, mais il n'a pas été audité et ne revendique aucune conformité certifiée.
 
 ## 18. Tests et résultats
 

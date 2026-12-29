@@ -66,7 +66,7 @@ Statuts possibles : IMPLÉMENTÉ ET TESTÉ, IMPLÉMENTÉ À VÉRIFIER, PARTIELLE
 | Tests d'intégration | Pytest | `tests/integration/` | Exécution sur les services réels | 22 tests d'intégration réussis sur 22 | IMPLÉMENTÉ ET TESTÉ |
 | README et guide de démonstration | Markdown | `README.md`, `DEMO_GUIDE.md` | Relecture | Présents | IMPLÉMENTÉ ET TESTÉ |
 | Fiche de proposition et fiche de contribution | Word, PDF | `reports/` | Contrôle visuel du PDF | 1 page chacune | IMPLÉMENTÉ ET TESTÉ |
-| Rapport technique de 15 à 20 pages | Word, PDF, Markdown | `reports/Rapport_technique.pdf` | Contrôle visuel du PDF | 16 pages | IMPLÉMENTÉ ET TESTÉ |
+| Rapport technique de 15 à 20 pages | Word, PDF, Markdown | `reports/Rapport_technique.pdf` | Contrôle visuel du PDF | 17 pages | IMPLÉMENTÉ ET TESTÉ |
 | Présentation de 12 à 15 diapositives | PowerPoint | `presentation/` | Contrôle visuel de chaque diapositive | 15 diapositives et notes pour l'oral | IMPLÉMENTÉ ET TESTÉ |
 | Contribution réelle de chaque membre | Markdown | `docs/livrables/` | À compléter par l'équipe | Noms ajoutés ; colonne « Réalisé » laissée vide volontairement | PARTIELLEMENT IMPLÉMENTÉ |
 | Publication sur GitHub | Git | | Envoi de la branche `main` | Dépôt https://github.com/Yssinehan/CafeVision_BG | IMPLÉMENTÉ ET TESTÉ |
